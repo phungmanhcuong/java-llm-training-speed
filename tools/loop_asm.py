@@ -24,9 +24,8 @@ def methods(text):
             continue
         name = "?"
         for j in range(i - 1, max(i - 40, -1), -1):
-            m = re.search(r"Compiled method \(c2\)\s+\d+\s+\d+\s+[%sbn!]*\s*\d*\s+([\w.$]+::[\w$<>]+)", lines[j])
-            if m:
-                name = m.group(1)
+            if "Compiled method (c2)" in lines[j]:
+                name = next((word for word in lines[j].split() if "::" in word), "?")
                 break
         code, base = bytearray(), None
         for row in lines[i + 1:]:
@@ -42,6 +41,10 @@ def methods(text):
     return out
 
 
+def is_hex(text):
+    return text != "" and all(ch in "0123456789abcdef" for ch in text)
+
+
 def disassemble(code):
     with tempfile.NamedTemporaryFile(suffix=".bin") as f:
         f.write(code)
@@ -50,9 +53,10 @@ def disassemble(code):
                               capture_output=True, text=True, check=True).stdout
     rows = []
     for line in text.splitlines():
-        m = re.match(r"\s+([0-9a-f]+):\s+[0-9a-f]+\s+(.*)$", line)
-        if m:
-            rows.append((int(m.group(1), 16), m.group(2).strip()))
+        address, colon, rest = line.partition(":")
+        words = rest.split(None, 1)
+        if colon and len(words) == 2 and is_hex(address.strip()) and is_hex(words[0]):
+            rows.append((int(address.strip(), 16), words[1].strip()))
     return rows
 
 
@@ -60,10 +64,12 @@ def loops(rows):
     """Every backward-branch loop (start, end) that holds an fmla."""
     found = []
     for address, text in rows:
-        m = re.match(r"b(\.\w+)?\s+0x([0-9a-f]+)", text) or re.match(r"(cbn?z|tbn?z)\s+\S+,\s*(?:#\S+,\s*)?0x([0-9a-f]+)", text)
-        if not m:
+        words = text.replace(",", " ").split()
+        branch = words and (words[0] == "b" or words[0].startswith("b.") or words[0] in ("cbz", "cbnz", "tbz", "tbnz"))
+        targets = [w for w in words[1:] if w.startswith("0x") and is_hex(w[2:])]
+        if not branch or not targets:
             continue
-        target = int(m.group(2), 16)
+        target = int(targets[-1], 16)
         if target >= address:
             continue
         if any(target <= a <= address and t.startswith("fmla") for a, t in rows):

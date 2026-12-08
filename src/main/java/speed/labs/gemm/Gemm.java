@@ -1,6 +1,8 @@
 package speed.labs.gemm;
 
 import java.util.Arrays;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import jdk.incubator.vector.FloatVector;
 import jdk.incubator.vector.VectorSpecies;
 import speed.mtj.Threads;
@@ -29,7 +31,7 @@ public final class Gemm {
     private final int grain;
     private final int group;
     private float[][][] keptPanels = new float[0][0][];
-    private final ThreadLocal<float[][]> keptRows = new ThreadLocal<>();
+    private final Queue<float[][]> spareRows = new ConcurrentLinkedQueue<>();  // kept A buffers (reuse)
 
     Gemm(Micro micro, int depth, boolean zeroFirst, boolean reuse, int grain, int group) {
         this.micro = micro;
@@ -133,6 +135,9 @@ public final class Gemm {
                     }
                 }
             }
+            if (reuse) {
+                spareRows.offer(rowsOfA);  // the next call (or another thread) takes it again
+            }
         };
         if (parallel) {
             Threads.parallelFor(passes * panels, grain, packing);
@@ -157,13 +162,11 @@ public final class Gemm {
 
     private float[][] rows(int count, int size) {
         if (reuse) {
-            float[][] kept = keptRows.get();
+            float[][] kept = spareRows.poll();
             if (kept != null && kept.length >= count && kept[0].length >= size) {
                 return kept;
             }
-            float[][] made = new float[group][size];
-            keptRows.set(made);
-            return made;
+            return new float[group][size];
         }
         return new float[count][size];
     }
