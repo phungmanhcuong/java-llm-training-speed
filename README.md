@@ -1,2 +1,63 @@
 # java-llm-training-speed
-What makes Java fast or slow when it trains a language model on the CPU: small labs, each checked and measured on an Arm server
+
+What makes Java fast or slow when it trains a language model on the CPU, measured on a real machine.
+
+Each idea here is tested as a small lab: the way it is done now (the baseline) against the idea, on the same input.
+A lab first checks that the idea gives the same answer, then times it. Ideas that do not help stay in the results,
+marked as such. The baseline code comes from [mini-torch-java](https://github.com/phungmanhcuong/mini-torch-java),
+a small version of PyTorch in plain Java; ideas that win go back into it.
+
+Most ideas came from many review rounds with a large language model (Gemini). Its answers were treated as leads to
+test, not as facts.
+
+## The machine
+
+An AWS Graviton2 server: 8 Arm Neoverse-N1 cores, 128-bit vectors (4 floats at a time). Java 17, 21 and 25
+(Amazon Corretto, installed with SDKMAN). One-thread runs are pinned to one core. How each number is measured:
+[docs/method.md](docs/method.md).
+
+## What we found so far
+
+| Idea | Result on this machine |
+|---|---|
+| Adam optimizer step in 32-bit floats with Java's vector API (instead of 64-bit math, one weight at a time) | **6.6x faster** (96.7 ms to 14.6 ms for 8 million weights, one core). Now in mini-torch-java. |
+| Do four elementwise steps in one pass instead of four passes with a new array each | **2.8x faster** (1.53 ms to 0.54 ms, one core) |
+| Reuse arrays instead of making new ones (same four passes) | 1.26x faster on one core |
+| mini-torch-java's own thread pool against Java's ForkJoinPool, for many short loops | own pool **7x faster** (2.1 ms against 14.3 ms) |
+| Other block shapes for the matrix-product kernel (6x4, 5x4, 4x4, 8x3) | all slower: 0.38x to 0.90x of the current 4x6 kernel |
+| Broadcast each number of A inside the loop instead of storing it repeated | slower: 0.54x to 0.64x on Java 17; 0.71x to 0.79x on Java 21 and 25 (against the same Java's baseline) |
+| Java 21 or 25 instead of 17, same code | matrix product 5-9% slower on one core |
+| Several JVM switches (huge pages, ParallelGC, prefetch distance, unroll limits 120-800) | no gain: 0.92x to 1.02x |
+| Two or four e^x calculations side by side in a softmax | 2x slower |
+
+The full tables, with every run: [docs/results.md](docs/results.md).
+
+**The main open question:** the matrix product is still about 1.2x slower than PyTorch's on one core. Every kernel
+change tried so far is slower than the current one. The likely reason, from the model's review (not yet confirmed
+in the compiled code): Java's vector API has no way to ask for Arm's "multiply by one lane of a vector" instruction, so
+each number of A must be stored four times or copied into a vector inside the loop.
+
+## Run it yourself
+
+You need JDK 17 or newer and Maven. Every lab checks its answer before it is timed.
+
+```bash
+mvn package                                      # build and test
+java --add-modules jdk.incubator.vector -cp target/classes speed.Main list                 # the labs
+java --add-modules jdk.incubator.vector -cp target/classes speed.Main matmul512 mtj 1      # one timing
+tools/run_labs.sh my.runs results/mine.jsonl     # a list of runs, pinned and load-checked on Linux
+python3 tools/report.py results/mine.jsonl       # the tables
+```
+
+## Documents
+
+| Page | What it covers |
+|---|---|
+| [docs/method.md](docs/method.md) | How a number is measured, and what counts as a win |
+| [docs/results.md](docs/results.md) | Every run, lab by lab (written by `tools/report.py`) |
+| [CHANGELOG.md](CHANGELOG.md) | What changed, version by version |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to add a lab |
+
+## License
+
+Apache 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

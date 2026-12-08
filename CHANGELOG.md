@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
+
+## [0.1.0] - 2026-12-09
+
+### Added
+- The lab harness: a lab checks each idea's answer against the baseline before it times it (`speed.Main`), and
+  `tools/run_labs.sh` runs a list of labs pinned to one core, repeating a run when other programs were busy.
+- Labs: matrix product (mini-torch-java's kernel, 10 other block shapes, and switches for buffer reuse, zero start,
+  depth, group and thread grain), softmax, AdamW step, a chain of elementwise steps, and a thread-pool test. A
+  softmax lab that needs Java 25 (`java25/`, the vector API's own e^x).
+- Results of three batches on an AWS Graviton2 server (Java 17, 21 and 25), and `tools/report.py` for the tables.
+- `tools/gen_kernels.py` writes the kernels; `tools/loop_asm.py` counts the instructions of a compiled loop
+  without hsdis.
