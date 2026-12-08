@@ -1,0 +1,7 @@
+java-llm-training-speed
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The baseline code in src/main/java/speed/mtj/ (VectorMatMul, VectorRows, Threads) is copied from
+mini-torch-java 0.3.1 (https://github.com/phungmanhcuong/mini-torch-java), Apache License 2.0, by the same author.
+
+The e^x polynomial in VectorRows and FastRows follows the Cephes math library's expf (Stephen L. Moshier).
