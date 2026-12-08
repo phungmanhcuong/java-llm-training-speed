@@ -21,6 +21,21 @@ class MatMulLabTest {
         }
     }
 
+    /** Every kernel's "start at zero" body too (variant name plus "-zero"), against the plain loops. */
+    @Test
+    void everyKernelStartingAtZero() {
+        MatMulLab lab = new MatMulLab("odd", 37, 300, 53);
+        lab.setUp(1);
+        lab.run("plain");
+        float[] plain = lab.result().clone();
+        for (String variant : lab.variants()) {
+            if (variant.startsWith("k") && !variant.contains("-")) {
+                lab.runNamed(variant + "-zero");
+                assertTrue(Check.difference(plain, lab.result()) <= lab.tolerance(), variant + "-zero");
+            }
+        }
+    }
+
     @Test
     void unknownNamesAreRefused() {
         assertThrows(IllegalArgumentException.class, () -> Gemm.named("k9x9rep"));

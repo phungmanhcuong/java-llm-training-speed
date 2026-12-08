@@ -81,6 +81,12 @@ public final class MatMulLab implements Lab {
         }
     }
 
+    /** Runs a kernel by any name {@link Gemm#named} knows, also one that is not in the variant list (tests). */
+    void runNamed(String name) {
+        Arrays.fill(c, 0f);
+        made.computeIfAbsent(name, Gemm::named).multiply(a, b, c, m, k, n, threads > 1);
+    }
+
     private void plain() {
         for (int i = 0; i < m; i++) {
             for (int p = 0; p < k; p++) {

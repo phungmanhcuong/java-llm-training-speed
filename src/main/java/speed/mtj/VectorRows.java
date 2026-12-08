@@ -6,7 +6,7 @@ import jdk.incubator.vector.VectorOperators;
 import jdk.incubator.vector.VectorSpecies;
 
 /**
- * Copied from mini-torch-java 0.3.1 (package changed) as the baseline of the row labs. The row loops with the JDK's vector API: several numbers per instruction, and four running sums side
+ * Copied from mini-torch-java 0.3.1 (package changed; only the parts the labs use) as the baseline of the row labs. The row loops with the JDK's vector API: several numbers per instruction, and four running sums side
  * by side so that the processor does not wait for one addition before it starts the next.
  *
  * <p>Every loop has the form "for i below a limit, i grows by a fixed step": only then does Java treat it as a
@@ -98,31 +98,6 @@ public final class VectorRows {
         }
     }
 
-    /** The sum of (x - shift) squared. */
-    public static double sumSquares(float[] x, int at, int n, float shift) {
-        FloatVector s0 = FloatVector.zero(SPECIES);
-        FloatVector s1 = s0;
-        FloatVector s2 = s0;
-        FloatVector s3 = s0;
-        int i = 0;
-        for (int end = n - n % (4 * LANES); i < end; i += 4 * LANES) {
-            FloatVector a = FloatVector.fromArray(SPECIES, x, at + i).sub(shift);
-            FloatVector b = FloatVector.fromArray(SPECIES, x, at + i + LANES).sub(shift);
-            FloatVector c = FloatVector.fromArray(SPECIES, x, at + i + 2 * LANES).sub(shift);
-            FloatVector d = FloatVector.fromArray(SPECIES, x, at + i + 3 * LANES).sub(shift);
-            s0 = a.fma(a, s0);
-            s1 = b.fma(b, s1);
-            s2 = c.fma(c, s2);
-            s3 = d.fma(d, s3);
-        }
-        double sum = total(s0, s1, s2, s3);
-        for (; i < n; i++) {
-            double moved = x[at + i] - shift;
-            sum += moved * moved;
-        }
-        return sum;
-    }
-
     public static double sum(float[] x, int at, int n) {
         FloatVector s0 = FloatVector.zero(SPECIES);
         FloatVector s1 = s0;
@@ -142,29 +117,6 @@ public final class VectorRows {
         return sum;
     }
 
-    /** The sum of a * b. */
-    public static double dot(float[] a, int aAt, float[] b, int bAt, int n) {
-        FloatVector s0 = FloatVector.zero(SPECIES);
-        FloatVector s1 = s0;
-        FloatVector s2 = s0;
-        FloatVector s3 = s0;
-        int i = 0;
-        for (int end = n - n % (4 * LANES); i < end; i += 4 * LANES) {
-            s0 = FloatVector.fromArray(SPECIES, a, aAt + i).fma(FloatVector.fromArray(SPECIES, b, bAt + i), s0);
-            s1 = FloatVector.fromArray(SPECIES, a, aAt + i + LANES)
-                .fma(FloatVector.fromArray(SPECIES, b, bAt + i + LANES), s1);
-            s2 = FloatVector.fromArray(SPECIES, a, aAt + i + 2 * LANES)
-                .fma(FloatVector.fromArray(SPECIES, b, bAt + i + 2 * LANES), s2);
-            s3 = FloatVector.fromArray(SPECIES, a, aAt + i + 3 * LANES)
-                .fma(FloatVector.fromArray(SPECIES, b, bAt + i + 3 * LANES), s3);
-        }
-        double sum = total(s0, s1, s2, s3);
-        for (; i < n; i++) {
-            sum += (double) a[aAt + i] * b[bAt + i];
-        }
-        return sum;
-    }
-
     private static double total(FloatVector s0, FloatVector s1, FloatVector s2, FloatVector s3) {
         return total(s0.add(s1).add(s2.add(s3)));
     }
@@ -178,100 +130,5 @@ public final class VectorRows {
             sum += lane;
         }
         return sum;
-    }
-
-    /** y = (x - shift) * scale. */
-    public static void shiftScale(float[] x, int at, int n, float shift, float scale, float[] y, int yAt) {
-        int i = 0;
-        for (int end = n - n % LANES; i < end; i += LANES) {
-            FloatVector.fromArray(SPECIES, x, at + i).sub(shift).mul(scale).intoArray(y, yAt + i);
-        }
-        for (; i < n; i++) {
-            y[yAt + i] = (x[at + i] - shift) * scale;
-        }
-    }
-
-    /** y = x * w + b, with w and b (which may be null) read from their start. */
-    public static void scaleByWeights(float[] x, int at, int n, float[] w, float[] b, float[] y, int yAt) {
-        int i = 0;
-        if (b == null) {  // two loops, not one with a choice inside: a choice between two vectors costs a lot
-            for (int end = n - n % LANES; i < end; i += LANES) {
-                FloatVector.fromArray(SPECIES, x, at + i).mul(FloatVector.fromArray(SPECIES, w, i)).intoArray(y, yAt + i);
-            }
-        } else {
-            for (int end = n - n % LANES; i < end; i += LANES) {
-                FloatVector.fromArray(SPECIES, x, at + i)
-                    .fma(FloatVector.fromArray(SPECIES, w, i), FloatVector.fromArray(SPECIES, b, i)).intoArray(y, yAt + i);
-            }
-        }
-        for (; i < n; i++) {
-            y[yAt + i] = x[at + i] * w[i] + (b == null ? 0f : b[i]);
-        }
-    }
-
-    /** y = scale * (g * w - a - normed * b): the gradient of a norm's input, one row. */
-    public static void normGradient(float[] g, int at, int n, float[] w, float[] normed, float scale, float a, float b,
-                             float[] y) {
-        int i = 0;
-        for (int end = n - n % LANES; i < end; i += LANES) {
-            FloatVector gw = FloatVector.fromArray(SPECIES, g, at + i).mul(FloatVector.fromArray(SPECIES, w, i));
-            gw.sub(a).sub(FloatVector.fromArray(SPECIES, normed, at + i).mul(b)).mul(scale).intoArray(y, at + i);
-        }
-        for (; i < n; i++) {
-            y[at + i] = scale * (g[at + i] * w[i] - a - normed[at + i] * b);
-        }
-    }
-
-    /** sums += x, with the running sums read and written from their start. */
-    public static void addTo(float[] x, int at, int n, float[] sums) {
-        int i = 0;
-        for (int end = n - n % LANES; i < end; i += LANES) {
-            FloatVector.fromArray(SPECIES, x, at + i).add(FloatVector.fromArray(SPECIES, sums, i)).intoArray(sums, i);
-        }
-        for (; i < n; i++) {
-            sums[i] += x[at + i];
-        }
-    }
-
-    /**
-     * One visit of a row for the gradient of a norm: adds g to sumBias (unless it is null) and g * normed to
-     * sumWeight, puts the sum of g * w into dots[0] and the sum of g * w * normed into dots[1].
-     */
-    public static void normSums(float[] g, int at, int n, float[] w, float[] normed, float[] sumBias, float[] sumWeight,
-                         double[] dots) {
-        FloatVector gw = FloatVector.zero(SPECIES);
-        FloatVector gwNormed = FloatVector.zero(SPECIES);
-        int i = 0;
-        if (sumBias == null) {
-            for (int end = n - n % LANES; i < end; i += LANES) {
-                FloatVector gradient = FloatVector.fromArray(SPECIES, g, at + i);
-                FloatVector norm = FloatVector.fromArray(SPECIES, normed, at + i);
-                FloatVector weighted = gradient.mul(FloatVector.fromArray(SPECIES, w, i));
-                gw = gw.add(weighted);
-                gwNormed = weighted.fma(norm, gwNormed);
-                gradient.fma(norm, FloatVector.fromArray(SPECIES, sumWeight, i)).intoArray(sumWeight, i);
-            }
-        } else {
-            for (int end = n - n % LANES; i < end; i += LANES) {
-                FloatVector gradient = FloatVector.fromArray(SPECIES, g, at + i);
-                FloatVector norm = FloatVector.fromArray(SPECIES, normed, at + i);
-                FloatVector weighted = gradient.mul(FloatVector.fromArray(SPECIES, w, i));
-                gw = gw.add(weighted);
-                gwNormed = weighted.fma(norm, gwNormed);
-                gradient.fma(norm, FloatVector.fromArray(SPECIES, sumWeight, i)).intoArray(sumWeight, i);
-                gradient.add(FloatVector.fromArray(SPECIES, sumBias, i)).intoArray(sumBias, i);
-            }
-        }
-        dots[0] = total(gw);
-        dots[1] = total(gwNormed);
-        for (; i < n; i++) {
-            double weighted = (double) g[at + i] * w[i];
-            dots[0] += weighted;
-            dots[1] += weighted * normed[at + i];
-            sumWeight[i] += g[at + i] * normed[at + i];
-            if (sumBias != null) {
-                sumBias[i] += g[at + i];
-            }
-        }
     }
 }

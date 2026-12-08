@@ -1,5 +1,6 @@
 package speed;
 
+import java.io.PrintStream;
 import java.lang.management.ManagementFactory;
 import java.util.List;
 import java.util.Locale;
@@ -46,33 +47,46 @@ public final class Main {
     }
 
     public static void main(String[] args) {
-        Map<String, Supplier<Lab>> all = labs();
+        int code = run(args, labs(), System.out, 3.0, 1.0);
+        if (code != 0) {
+            System.exit(code);
+        }
+    }
+
+    /**
+     * Does what main does, with the labs, the output and the timing given: warm-up and run lengths in seconds.
+     * Returns the exit code: 0 done, 2 wrong command line, 3 the variant's answer differs from the baseline's.
+     */
+    static int run(String[] args, Map<String, Supplier<Lab>> all, PrintStream out, double warmSeconds,
+                   double runSeconds) {
         if (args.length == 1 && args[0].equals("list")) {
-            all.forEach((name, make) -> System.out.println(name + " " + String.join(" ", make.get().variants())));
-            return;
+            all.forEach((name, make) -> out.println(name + " " + String.join(" ", make.get().variants())));
+            return 0;
         }
         if (args.length != 3 || !all.containsKey(args[0])) {
             System.err.println("usage: speed.Main LAB VARIANT THREADS   (labs: " + all.keySet() + ")");
-            System.exit(2);
+            return 2;
         }
         Lab lab = all.get(args[0]).get();
         String variant = args[1];
         if (!lab.variants().contains(variant)) {
             System.err.println("unknown variant " + variant + "; " + lab.name() + " has " + lab.variants());
-            System.exit(2);
+            return 2;
         }
         int threads = Integer.parseInt(args[2]);
         lab.setUp(threads);
         if (!Check.same(lab, variant)) {
             System.err.println("WRONG RESULT: " + lab.name() + " " + variant + " differs from the baseline");
-            System.exit(3);
+            return 3;
         }
-        System.out.println(json(lab.name(), variant, threads, time(() -> lab.run(variant))));
+        out.println(json(lab.name(), variant, threads, time(() -> lab.run(variant), warmSeconds, runSeconds)));
+        return 0;
     }
 
     /** Seconds per pass of each run, after the warm-up. */
-    static double[] time(Runnable work) {
-        long warmUntil = System.nanoTime() + 3_000_000_000L;
+    static double[] time(Runnable work, double warmSeconds, double runSeconds) {
+        long warmUntil = System.nanoTime() + (long) (warmSeconds * 1e9);
+        long runNanos = (long) (runSeconds * 1e9);
         int warm = 0;
         do {
             work.run();
@@ -85,7 +99,7 @@ public final class Main {
             do {
                 work.run();
                 passes++;
-            } while (System.nanoTime() - start < 1_000_000_000L);
+            } while (System.nanoTime() - start < runNanos);
             runs[run] = (System.nanoTime() - start) / 1e9 / passes;
         }
         return runs;
