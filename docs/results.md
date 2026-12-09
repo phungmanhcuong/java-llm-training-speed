@@ -491,3 +491,31 @@ Note 1: run as 'mtj' by mistake; this is the e^x-twice path, not Tensor.softmax.
 | fused | 1 | graal | -XX:ThreadPriorityPolicy=1 -XX:+UnlockExperimentalVMOptions -XX:+EnableJVMCIProduct -XX:+EnableJVMCI -XX:-UnlockExperimentalVMOptions S2 | 0.648 | 41.8% | 0.96x | 1.33 |
 | fused | 1 | 17 | S2 | 0.620 | 6.9% | 1.00x | 0.06 |
 | fused | 1 | graal | -XX:ThreadPriorityPolicy=1 -XX:+UnlockExperimentalVMOptions -XX:+EnableJVMCIProduct -XX:+EnableJVMCI -XX:-UnlockExperimentalVMOptions S2 | 0.648 | 44.1% | 0.96x | 1.31 |
+
+## Measured on mini-torch-java
+
+Wins moved into mini-torch-java, timed there: main's build against the pull request's build, each in its own Java
+process, in turns (5 turns, the order switched each turn). One-thread runs are pinned to one core; Java 17 with S2.
+These runs were made while other programs kept the machine's load average at 24 to 37 on 8 cores, without the
+load check of `tools/run_labs.sh`. Times are therefore slower than on a quiet machine and swing between turns; read
+the turn-by-turn column, not the size of one number. Raw runs: `results/mtj/`; correctness checks:
+`results/evidence/`.
+
+
+### silu(gate) * up: main against mini-torch-java pull request 16, 1,572,864 numbers
+
+| threads | part | main ms (range) | change ms (range) | change, turn by turn | load average |
+|---|---|---|---|---|---|
+| 1 | forward | 11.0 (9.1-12.4) | 11.4 (11.0-26.7) | 1.09x, 0.80x, 0.74x, 1.08x, 0.41x | 26-31 |
+| 1 | forward and backward | 40.1 (31.4-43.8) | 31.5 (21.9-37.3) | 1.25x, 1.27x, 1.44x, 1.04x, 1.13x | 26-31 |
+| 8 | forward | 11.6 (9.8-19.8) | 10.1 (8.5-10.5) | 1.10x, 2.15x, 1.15x, 1.54x, 0.99x | 30-35 |
+| 8 | forward and backward | 31.8 (29.8-56.7) | 25.9 (24.6-28.1) | 1.21x, 1.84x, 1.19x, 2.30x, 1.13x | 30-35 |
+
+### silu: main against mini-torch-java pull request 15, 1,572,864 numbers
+
+| threads | part | main ms (range) | change ms (range) | change, turn by turn | load average |
+|---|---|---|---|---|---|
+| 1 | forward | 77.6 (69.8-94.4) | 9.5 (6.4-9.8) | 10.84x, 12.07x, 9.36x, 7.11x, 7.67x | 25-37 |
+| 1 | forward and backward | 135.9 (107.9-255.7) | 19.6 (16.8-25.0) | 7.89x, 10.22x, 7.60x, 6.89x, 6.40x | 25-37 |
+| 8 | forward | 42.9 (40.1-62.8) | 5.8 (5.2-7.3) | 8.47x, 5.87x, 10.05x, 7.49x, 6.89x | 24-30 |
+| 8 | forward and backward | 88.3 (84.4-106.4) | 16.5 (15.2-23.9) | 5.14x, 5.56x, 5.35x, 6.08x, 3.69x | 24-30 |

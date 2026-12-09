@@ -22,6 +22,7 @@ An AWS Graviton2 server: 8 Arm Neoverse-N1 cores, 128-bit vectors (4 floats at a
 |---|---|
 | Adam optimizer step in 32-bit floats with Java's vector API (instead of 64-bit math, one weight at a time) | **6.6x faster** (96.7 ms to 14.6 ms for 8 million weights, one core). Now in mini-torch-java. |
 | `silu` and its gradient in 32-bit floats with the vector API (instead of one 64-bit `Math.exp` per number) | **about 7-8x faster** (77.6 ms to 9.5 ms forward, one core, measured on a busy machine). Sent to mini-torch-java (pull request 15). |
+| SmolLM2's gate, silu(gate) * up, in one pass forward and backward (same numbers, bit for bit) | forward and backward **about 1.25x faster** on one core (40.1 ms to 31.5 ms), faster in 5 of 5 turns; forward alone no gain. Busy machine, so the size is rough. Sent to mini-torch-java (pull request 16). |
 | Do four elementwise steps in one pass instead of four passes with a new array each | **2.8x faster** (1.53 ms to 0.54 ms, one core) |
 | Reuse arrays instead of making new ones (same four passes) | 1.26x faster on one core |
 | mini-torch-java's own thread pool against Java's ForkJoinPool, for many short loops | own pool about **6.7x faster** (2.1 ms against 14.3 ms) |
