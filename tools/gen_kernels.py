@@ -13,20 +13,22 @@ them out by a script keeps the 24 sums of a kernel free of copy-and-paste slips.
 import pathlib
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / "src/main/java/speed/labs/gemm/Kernels.java"
-SHAPES = [  # (rows, vectors, mode, preload)
+SHAPES = [  # (rows, vectors, mode, preload[, "inc": read positions grow by a constant each pass, not kk * step])
     (4, 6, "rep", False), (4, 6, "bc", False),
     (6, 4, "rep", False), (6, 4, "rep", True), (6, 4, "bc", False), (6, 4, "bc", True),
     (5, 4, "bc", False), (5, 4, "bc", True),
     (8, 3, "bc", False),
     (4, 4, "bc", True),
+    (4, 5, "rep", False), (5, 4, "rep", False),
+    (4, 6, "rep", False, "inc"),
 ]
 
 
-def name(r, v, mode, pre):
-    return f"K{r}x{v}{mode.capitalize()}{'Pre' if pre else ''}"
+def name(r, v, mode, pre, inc=""):
+    return f"K{r}x{v}{mode.capitalize()}{'Pre' if pre else ''}{'Inc' if inc else ''}"
 
 
-def body(r_n, v_n, mode, pre, fresh):
+def body(r_n, v_n, mode, pre, fresh, inc=""):
     lines = []
     for r in range(r_n):
         lines.append(f"        int o{r} = c0 + {r} * stride;")
@@ -35,9 +37,12 @@ def body(r_n, v_n, mode, pre, fresh):
             init = "FloatVector.zero(SPECIES)" if fresh else f"FloatVector.fromArray(SPECIES, c, o{r} + {v} * LANES)"
             lines.append(f"        FloatVector s{r}{v} = {init};")
     a_step = f"{r_n} * LANES" if mode == "rep" else f"{r_n}"
-    lines.append("        for (int kk = 0; kk < depth; kk++) {")
-    lines.append(f"            int ia = kk * ({a_step});")
-    lines.append(f"            int ib = kk * ({v_n} * LANES);")
+    if inc:
+        lines.append(f"        for (int kk = 0, ia = 0, ib = 0; kk < depth; kk++, ia += {a_step}, ib += {v_n} * LANES) {{")
+    else:
+        lines.append("        for (int kk = 0; kk < depth; kk++) {")
+        lines.append(f"            int ia = kk * ({a_step});")
+        lines.append(f"            int ib = kk * ({v_n} * LANES);")
     for r in range(r_n):
         if mode == "rep":
             lines.append(f"            FloatVector x{r} = FloatVector.fromArray(SPECIES, a, ia + {r} * LANES);")
@@ -62,11 +67,11 @@ def body(r_n, v_n, mode, pre, fresh):
     return "\n".join(lines)
 
 
-def kernel(r_n, v_n, mode, pre):
-    k = name(r_n, v_n, mode, pre)
+def kernel(r_n, v_n, mode, pre, inc=""):
+    k = name(r_n, v_n, mode, pre, inc)
     sig = "float[] a, float[] b, int depth, float[] c, int c0, int stride"
     return f"""
-    /** {r_n} rows by {v_n} vectors, A {'repeated' if mode == 'rep' else 'broadcast in the loop'}{', B loaded first' if pre else ''}. */
+    /** {r_n} rows by {v_n} vectors, A {'repeated' if mode == 'rep' else 'broadcast in the loop'}{', B loaded first' if pre else ''}{', positions grow by a constant' if inc else ''}. */
     static final class {k} implements Micro {{
         @Override
         public int rows() {{
@@ -93,11 +98,11 @@ def kernel(r_n, v_n, mode, pre):
         }}
 
         private static void fresh({sig}) {{
-{body(r_n, v_n, mode, pre, True)}
+{body(r_n, v_n, mode, pre, True, inc)}
         }}
 
         private static void load({sig}) {{
-{body(r_n, v_n, mode, pre, False)}
+{body(r_n, v_n, mode, pre, False, inc)}
         }}
     }}
 """

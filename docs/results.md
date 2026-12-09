@@ -15,6 +15,7 @@ Written by `tools/report.py` from `results/*.jsonl`: do not edit by hand. How ea
 ## desk-2026-12-09-batch1
 
 
+
 ### matmul512
 
 | variant | threads | Java | switches | median ms | spread | vs baseline | others |
@@ -82,6 +83,7 @@ Note 1: Java 17 rejected this per-method option, so the run used the default unr
 Note 1: Java 17 rejected this per-method option, so the run used the default unroll limit (60).
 
 ## desk-2026-12-09-batch2
+
 
 
 ### matmul512
@@ -223,6 +225,31 @@ Note 1: run as 'mtj' by mistake; this is the e^x-twice path, not Tensor.softmax.
 ## desk-2026-12-09-batch3
 
 
+### In turns: each idea against the baseline run just before it
+
+| lab | idea | threads | Java | switches | baseline | baseline Java / switches | speed, pair by pair |
+|---|---|---|---|---|---|---|---|
+| matmul512 | k4x6rep | 1 | 17 | S2 | mtj | 17 / S2 | 0.95x, 0.95x |
+| matmul512 | k6x4reppre | 1 | 17 | S2 | mtj | 17 / S2 | 0.83x, 0.80x |
+| matmul512 | k4x6rep-zero | 1 | 17 | S2 | mtj | 17 / S2 | 0.96x, 0.95x |
+| matmul512 | k4x6rep-grp4 | 1 | 17 | S2 | mtj | 17 / S2 | 0.92x, 0.91x |
+| matmul512 | k4x6rep-grp8 | 1 | 17 | S2 | mtj | 17 / S2 | 0.92x, 1.02x |
+| matmul512 | k4x6rep-reuse-zero | 1 | 17 | S2 | mtj | 17 / S2 | 0.94x, 0.95x |
+| matmul2048x576 | k4x6rep | 1 | 17 | S2 | mtj | 17 / S2 | 0.92x, 1.01x |
+| matmul2048x576 | k6x4reppre | 1 | 17 | S2 | mtj | 17 / S2 | 0.82x, 0.90x |
+| matmul2048x576 | k4x6rep-zero | 1 | 17 | S2 | mtj | 17 / S2 | 0.99x, 0.88x |
+| matmul2048x576 | k4x6rep-grp4 | 1 | 17 | S2 | mtj | 17 / S2 | 0.96x, 0.95x |
+| matmul2048x576 | k4x6rep-grp8 | 1 | 17 | S2 | mtj | 17 / S2 | 0.80x, 0.95x |
+| matmul2048x576 | k4x6rep-reuse-zero | 1 | 17 | S2 | mtj | 17 / S2 | 1.01x, 0.97x |
+| matmul2048x576 | mtj | 1 | 17 | -XX:ObjectAlignmentInBytes=16 -XX:LoopUnrollLimit=120 | mtj | 17 / S2 | 0.96x, 0.92x |
+| matmul2048x576 | mtj | 1 | 17 | -XX:ObjectAlignmentInBytes=16 -XX:LoopUnrollLimit=200 | mtj | 17 / S2 | 0.99x, 1.02x |
+| matmul2048x576 | mtj | 1 | 17 | -XX:ObjectAlignmentInBytes=16 -XX:LoopUnrollLimit=600 | mtj | 17 / S2 | 0.99x, 0.98x |
+| matmul2048x576 | mtj | 1 | 17 | -XX:ObjectAlignmentInBytes=16 -XX:LoopUnrollLimit=800 | mtj | 17 / S2 | 0.98x, 0.97x |
+| matmul2048x576 | mtj | 1 | 17 | S2 | mtj | 17 / S2 | 1.00x |
+| matmul2048x576 | mtj | 1 | 17 | S2 -XX:LoopMaxUnroll=4 | mtj | 17 / S2 | 1.04x, 1.04x |
+| matmul512 | k4x6rep-reuse | 8 | 17 | S2 | mtj | 17 / S2 | 1.11x, 0.97x, 0.96x |
+| matmul2048x576 | k4x6rep-reuse | 8 | 17 | S2 | mtj | 17 / S2 | 0.95x, 0.86x, 0.90x |
+
 ### matmul512
 
 | variant | threads | Java | switches | median ms | spread | vs baseline | others |
@@ -314,3 +341,153 @@ Note 1: run as 'mtj' by mistake; this is the e^x-twice path, not Tensor.softmax.
 | k4x6rep-reuse | 8 | 17 | S2 | 6.495 | 11.9% | 0.86x | 0.3 |
 | mtj | 8 | 17 | S2 | 5.707 | 8.6% | 0.98x | 0.77 |
 | k4x6rep-reuse | 8 | 17 | S2 | 6.316 | 7.7% | 0.89x | 0.08 |
+
+## desk-2026-12-09-batch4
+
+
+### In turns: each idea against the baseline run just before it
+
+| lab | idea | threads | Java | switches | baseline | baseline Java / switches | speed, pair by pair |
+|---|---|---|---|---|---|---|---|
+| qkv512 | fused | 8 | 17 | S2 | separate | 17 / S2 | 0.95x, 0.71x, 0.78x |
+| qkv512 | fused | 1 | 17 | S2 | separate | 17 / S2 | 1.03x, 0.95x |
+| gateup512 | fused | 8 | 17 | S2 | separate | 17 / S2 | 0.94x, 0.94x, 1.02x |
+| gateup512 | fused | 1 | 17 | S2 | separate | 17 / S2 | 1.00x, 1.00x |
+| matmul512 | k4x5rep | 1 | 17 | S2 | mtj | 17 / S2 | 1.00x, 1.10x |
+| matmul512 | k5x4rep | 1 | 17 | S2 | mtj | 17 / S2 | 0.95x, 0.96x |
+| matmul512 | k4x6repinc | 1 | 17 | S2 | mtj | 17 / S2 | 0.93x, 0.95x |
+| matmul2048x576 | k4x5rep | 1 | 17 | S2 | mtj | 17 / S2 | 0.98x, 0.91x |
+| matmul2048x576 | k5x4rep | 1 | 17 | S2 | mtj | 17 / S2 | 0.98x, 1.00x |
+| matmul2048x576 | k4x6repinc | 1 | 17 | S2 | mtj | 17 / S2 | 1.00x, 1.01x |
+
+### qkv512
+
+| variant | threads | Java | switches | median ms | spread | vs baseline | others |
+|---|---|---|---|---|---|---|---|
+| separate | 8 | 17 | S2 | 2.637 | 6.2% | 1.00x | 0.08 |
+| fused | 8 | 17 | S2 | 2.787 | 2.5% | 0.95x | 0.05 |
+| separate | 8 | 17 | S2 | 2.615 | 2.3% | 1.01x | 0.08 |
+| fused | 8 | 17 | S2 | 3.672 | 14.9% | 0.72x | 1.12 |
+| separate | 8 | 17 | S2 | 2.618 | 24.9% | 1.01x | 0.05 |
+| fused | 8 | 17 | S2 | 3.374 | 1.8% | 0.78x | 0.96 |
+| separate | 1 | 17 | S2 | 19.113 | 2.8% | 1.00x | 0.07 |
+| fused | 1 | 17 | S2 | 18.604 | 1.1% | 1.03x | 0.45 |
+| separate | 1 | 17 | S2 | 18.876 | 2.1% | 1.01x | 0.08 |
+| fused | 1 | 17 | S2 | 19.898 | 0.7% | 0.96x | 0.11 |
+
+### gateup512
+
+| variant | threads | Java | switches | median ms | spread | vs baseline | others |
+|---|---|---|---|---|---|---|---|
+| separate | 8 | 17 | S2 | 8.087 | 4.3% | 1.00x | 0.05 |
+| fused | 8 | 17 | S2 | 8.599 | 21.2% | 0.94x | 0.04 |
+| separate | 8 | 17 | S2 | 8.091 | 7.2% | 1.00x | 0.08 |
+| fused | 8 | 17 | S2 | 8.594 | 3.6% | 0.94x | 0.04 |
+| separate | 8 | 17 | S2 | 8.602 | 6.1% | 0.94x | 0.42 |
+| fused | 8 | 17 | S2 | 8.470 | 2.5% | 0.95x | 0.08 |
+| separate | 1 | 17 | S2 | 58.652 | 0.5% | 1.00x | 0.34 |
+| fused | 1 | 17 | S2 | 58.891 | 1.5% | 1.00x | 0.04 |
+| separate | 1 | 17 | S2 | 58.799 | 1.3% | 1.00x | 0.06 |
+| fused | 1 | 17 | S2 | 59.055 | 2.8% | 0.99x | 0.07 |
+
+### matmul512
+
+| variant | threads | Java | switches | median ms | spread | vs baseline | others |
+|---|---|---|---|---|---|---|---|
+| mtj | 1 | 17 | S2 | 8.750 | 2.8% | 1.00x | 0.08 |
+| k4x5rep | 1 | 17 | S2 | 8.717 | 1.2% | 1.00x | 0.07 |
+| mtj | 1 | 17 | S2 | 9.594 | 3.1% | 0.91x | 0.28 |
+| k4x5rep | 1 | 17 | S2 | 8.750 | 1.8% | 1.00x | 0.06 |
+| mtj | 1 | 17 | S2 | 8.586 | 1.6% | 1.02x | 0.54 |
+| k5x4rep | 1 | 17 | S2 | 8.993 | 1.9% | 0.97x | 0.09 |
+| mtj | 1 | 17 | S2 | 8.642 | 1.5% | 1.01x | 0.84 |
+| k5x4rep | 1 | 17 | S2 | 9.029 | 2.9% | 0.97x | 0.34 |
+| mtj | 1 | 17 | S2 | 8.566 | 1.0% | 1.02x | 1.06 |
+| k4x6repinc | 1 | 17 | S2 | 9.171 | 2.4% | 0.95x | 0.34 |
+| mtj | 1 | 17 | S2 | 8.657 | 2.2% | 1.01x | 1.02 |
+| k4x6repinc | 1 | 17 | S2 | 9.084 | 1.9% | 0.96x | 0.3 |
+
+### matmul2048x576
+
+| variant | threads | Java | switches | median ms | spread | vs baseline | others |
+|---|---|---|---|---|---|---|---|
+| mtj | 1 | 17 | S2 | 42.647 | 0.4% | 1.00x | 1.02 |
+| k4x5rep | 1 | 17 | S2 | 43.648 | 0.2% | 0.98x | 0.3 |
+| mtj | 1 | 17 | S2 | 42.561 | 0.3% | 1.00x | 1.03 |
+| k4x5rep | 1 | 17 | S2 | 46.650 | 2.3% | 0.91x | 0.3 |
+| mtj | 1 | 17 | S2 | 42.300 | 1.4% | 1.01x | 1.02 |
+| k5x4rep | 1 | 17 | S2 | 43.095 | 2.9% | 0.99x | 0.09 |
+| mtj | 1 | 17 | S2 | 43.004 | 0.8% | 0.99x | 0.18 |
+| k5x4rep | 1 | 17 | S2 | 43.144 | 2.5% | 0.99x | 0.06 |
+| mtj | 1 | 17 | S2 | 42.671 | 1.3% | 1.00x | 0.06 |
+| k4x6repinc | 1 | 17 | S2 | 42.678 | 0.2% | 1.00x | 0.05 |
+| mtj | 1 | 17 | S2 | 43.300 | 1.3% | 0.98x | 0.16 |
+| k4x6repinc | 1 | 17 | S2 | 42.807 | 0.4% | 1.00x | 0.06 |
+
+## desk-2026-12-09-batch5
+
+
+### In turns: each idea against the baseline run just before it
+
+| lab | idea | threads | Java | switches | baseline | baseline Java / switches | speed, pair by pair |
+|---|---|---|---|---|---|---|---|
+| matmul512 | mtj | 1 | graal | -XX:ThreadPriorityPolicy=1 -XX:+UnlockExperimentalVMOptions -XX:+EnableJVMCIProduct -XX:+EnableJVMCI -XX:-UnlockExperimentalVMOptions S2 | mtj | 25 / S2 | 0.76x, 0.79x |
+| matmul2048x576 | mtj | 1 | graal | -XX:ThreadPriorityPolicy=1 -XX:+UnlockExperimentalVMOptions -XX:+EnableJVMCIProduct -XX:+EnableJVMCI -XX:-UnlockExperimentalVMOptions S2 | mtj | 25 / S2 | 0.76x, 0.78x |
+| adam8m | vector | 1 | graal | -XX:ThreadPriorityPolicy=1 -XX:+UnlockExperimentalVMOptions -XX:+EnableJVMCIProduct -XX:+EnableJVMCI -XX:-UnlockExperimentalVMOptions S2 | vector | 25 / S2 | 0.53x, 0.69x |
+| softmax64x4096 | fused | 1 | graal | -XX:ThreadPriorityPolicy=1 -XX:+UnlockExperimentalVMOptions -XX:+EnableJVMCIProduct -XX:+EnableJVMCI -XX:-UnlockExperimentalVMOptions S2 | fused | 25 / S2 | 1.08x, 1.06x |
+| matmul512 | mtj | 1 | graal | -XX:ThreadPriorityPolicy=1 -XX:+UnlockExperimentalVMOptions -XX:+EnableJVMCIProduct -XX:+EnableJVMCI -XX:-UnlockExperimentalVMOptions S2 | mtj | 17 / S2 | 0.73x, 0.73x |
+| matmul2048x576 | mtj | 1 | graal | -XX:ThreadPriorityPolicy=1 -XX:+UnlockExperimentalVMOptions -XX:+EnableJVMCIProduct -XX:+EnableJVMCI -XX:-UnlockExperimentalVMOptions S2 | mtj | 17 / S2 | 0.64x, 0.76x |
+| adam8m | vector | 1 | graal | -XX:ThreadPriorityPolicy=1 -XX:+UnlockExperimentalVMOptions -XX:+EnableJVMCIProduct -XX:+EnableJVMCI -XX:-UnlockExperimentalVMOptions S2 | vector | 17 / S2 | 0.68x, 0.70x |
+| softmax64x4096 | fused | 1 | graal | -XX:ThreadPriorityPolicy=1 -XX:+UnlockExperimentalVMOptions -XX:+EnableJVMCIProduct -XX:+EnableJVMCI -XX:-UnlockExperimentalVMOptions S2 | fused | 17 / S2 | 0.96x, 0.96x |
+
+### matmul512
+
+| variant | threads | Java | switches | median ms | spread | vs baseline | others |
+|---|---|---|---|---|---|---|---|
+| mtj | 1 | 25 | S2 | 9.023 | 0.9% | 0.96x | 0.08 |
+| mtj | 1 | graal | -XX:ThreadPriorityPolicy=1 -XX:+UnlockExperimentalVMOptions -XX:+EnableJVMCIProduct -XX:+EnableJVMCI -XX:-UnlockExperimentalVMOptions S2 | 11.854 | 0.5% | 0.73x | 0.3 |
+| mtj | 1 | 25 | S2 | 9.283 | 1.3% | 0.94x | 0.07 |
+| mtj | 1 | graal | -XX:ThreadPriorityPolicy=1 -XX:+UnlockExperimentalVMOptions -XX:+EnableJVMCIProduct -XX:+EnableJVMCI -XX:-UnlockExperimentalVMOptions S2 | 11.808 | 1.3% | 0.74x | 0.33 |
+| mtj | 1 | 17 | S2 | 8.689 | 2.0% | 1.00x | 0.05 |
+| mtj | 1 | graal | -XX:ThreadPriorityPolicy=1 -XX:+UnlockExperimentalVMOptions -XX:+EnableJVMCIProduct -XX:+EnableJVMCI -XX:-UnlockExperimentalVMOptions S2 | 11.836 | 1.1% | 0.73x | 1.28 |
+| mtj | 1 | 17 | S2 | 8.608 | 1.7% | 1.01x | 0.04 |
+| mtj | 1 | graal | -XX:ThreadPriorityPolicy=1 -XX:+UnlockExperimentalVMOptions -XX:+EnableJVMCIProduct -XX:+EnableJVMCI -XX:-UnlockExperimentalVMOptions S2 | 11.854 | 2.0% | 0.73x | 1.31 |
+
+### matmul2048x576
+
+| variant | threads | Java | switches | median ms | spread | vs baseline | others |
+|---|---|---|---|---|---|---|---|
+| mtj | 1 | 25 | S2 | 45.342 | 0.2% | 0.94x | 0.04 |
+| mtj | 1 | graal | -XX:ThreadPriorityPolicy=1 -XX:+UnlockExperimentalVMOptions -XX:+EnableJVMCIProduct -XX:+EnableJVMCI -XX:-UnlockExperimentalVMOptions S2 | 59.475 | 74.7% | 0.72x | 0.09 |
+| mtj | 1 | 25 | S2 | 45.334 | 0.4% | 0.94x | 0.06 |
+| mtj | 1 | graal | -XX:ThreadPriorityPolicy=1 -XX:+UnlockExperimentalVMOptions -XX:+EnableJVMCIProduct -XX:+EnableJVMCI -XX:-UnlockExperimentalVMOptions S2 | 58.122 | 3.3% | 0.73x | 0.09 |
+| mtj | 1 | 17 | S2 | 42.691 | 0.3% | 1.00x | 0.05 |
+| mtj | 1 | graal | -XX:ThreadPriorityPolicy=1 -XX:+UnlockExperimentalVMOptions -XX:+EnableJVMCIProduct -XX:+EnableJVMCI -XX:-UnlockExperimentalVMOptions S2 | 66.861 | 1.1% | 0.64x | 1.28 |
+| mtj | 1 | 17 | S2 | 44.717 | 1.7% | 0.95x | 0.04 |
+| mtj | 1 | graal | -XX:ThreadPriorityPolicy=1 -XX:+UnlockExperimentalVMOptions -XX:+EnableJVMCIProduct -XX:+EnableJVMCI -XX:-UnlockExperimentalVMOptions S2 | 59.163 | 1.8% | 0.72x | 1.3 |
+
+### adam8m
+
+| variant | threads | Java | switches | median ms | spread | vs baseline | others |
+|---|---|---|---|---|---|---|---|
+| vector | 1 | 25 | S2 | 13.986 | 0.5% | 1.00x | 0.08 |
+| vector | 1 | graal | -XX:ThreadPriorityPolicy=1 -XX:+UnlockExperimentalVMOptions -XX:+EnableJVMCIProduct -XX:+EnableJVMCI -XX:-UnlockExperimentalVMOptions S2 | 26.415 | 2.4% | 0.53x | 0.08 |
+| vector | 1 | 25 | S2 | 13.897 | 0.8% | 1.01x | 0.14 |
+| vector | 1 | graal | -XX:ThreadPriorityPolicy=1 -XX:+UnlockExperimentalVMOptions -XX:+EnableJVMCIProduct -XX:+EnableJVMCI -XX:-UnlockExperimentalVMOptions S2 | 20.227 | 0.7% | 0.69x | 0.06 |
+| vector | 1 | 17 | S2 | 14.014 | 1.9% | 1.00x | 0.08 |
+| vector | 1 | graal | -XX:ThreadPriorityPolicy=1 -XX:+UnlockExperimentalVMOptions -XX:+EnableJVMCIProduct -XX:+EnableJVMCI -XX:-UnlockExperimentalVMOptions S2 | 20.730 | 0.8% | 0.68x | 1.29 |
+| vector | 1 | 17 | S2 | 13.981 | 0.5% | 1.00x | 0.06 |
+| vector | 1 | graal | -XX:ThreadPriorityPolicy=1 -XX:+UnlockExperimentalVMOptions -XX:+EnableJVMCIProduct -XX:+EnableJVMCI -XX:-UnlockExperimentalVMOptions S2 | 20.052 | 0.7% | 0.70x | 1.27 |
+
+### softmax64x4096
+
+| variant | threads | Java | switches | median ms | spread | vs baseline | others |
+|---|---|---|---|---|---|---|---|
+| fused | 1 | 25 | S2 | 0.694 | 6.7% | 0.90x | 0.04 |
+| fused | 1 | graal | -XX:ThreadPriorityPolicy=1 -XX:+UnlockExperimentalVMOptions -XX:+EnableJVMCIProduct -XX:+EnableJVMCI -XX:-UnlockExperimentalVMOptions S2 | 0.644 | 40.9% | 0.97x | 1.27 |
+| fused | 1 | 25 | S2 | 0.721 | 7.1% | 0.86x | 0.05 |
+| fused | 1 | graal | -XX:ThreadPriorityPolicy=1 -XX:+UnlockExperimentalVMOptions -XX:+EnableJVMCIProduct -XX:+EnableJVMCI -XX:-UnlockExperimentalVMOptions S2 | 0.680 | 34.4% | 0.92x | 1.27 |
+| fused | 1 | 17 | S2 | 0.623 | 4.6% | 1.00x | 0.05 |
+| fused | 1 | graal | -XX:ThreadPriorityPolicy=1 -XX:+UnlockExperimentalVMOptions -XX:+EnableJVMCIProduct -XX:+EnableJVMCI -XX:-UnlockExperimentalVMOptions S2 | 0.648 | 41.8% | 0.96x | 1.33 |
+| fused | 1 | 17 | S2 | 0.620 | 6.9% | 1.00x | 0.06 |
+| fused | 1 | graal | -XX:ThreadPriorityPolicy=1 -XX:+UnlockExperimentalVMOptions -XX:+EnableJVMCIProduct -XX:+EnableJVMCI -XX:-UnlockExperimentalVMOptions S2 | 0.648 | 44.1% | 0.96x | 1.31 |

@@ -58,6 +58,32 @@ def table(rows):
     return "\n".join(out)
 
 
+def pairs(rows):
+    """For files run in turns (rows with "pair" and "role"): one line per idea, its speed against the baseline run
+    just before it, pair by pair. Above 1.00x is faster."""
+    by_pair = {}
+    for row in rows:
+        if "pair" in row:
+            by_pair.setdefault(row["pair"], {})[row["role"]] = row
+    found = {}
+    for pair in by_pair.values():
+        base, idea = pair.get("baseline"), pair.get("idea")
+        if not base or not idea:
+            continue
+        key = (idea["lab"], idea["variant"], idea["threads"], idea["jdk"], switches(idea["flags"]),
+               base["variant"], base["jdk"], switches(base["flags"]))
+        found.setdefault(key, []).append(statistics.median(base["runs"]) / statistics.median(idea["runs"]))
+    if not found:
+        return ""
+    out = ["\n### In turns: each idea against the baseline run just before it\n",
+           "| lab | idea | threads | Java | switches | baseline | baseline Java / switches | speed, pair by pair |",
+           "|---|---|---|---|---|---|---|---|"]
+    for (lab, variant, threads, jdk, flags, bvariant, bjdk, bflags), ratios in found.items():
+        out.append(f"| {lab} | {variant} | {threads} | {jdk} | {flags} | {bvariant} | {bjdk} / {bflags} | "
+                   + ", ".join(f"{r:.2f}x" for r in ratios) + " |")
+    return "\n".join(out)
+
+
 HEADER = """# Results
 
 Written by `tools/report.py` from `results/*.jsonl`: do not edit by hand. How each number is measured:
@@ -78,5 +104,7 @@ if __name__ == "__main__":
     out = [HEADER]
     for path in files:
         out.append(f"\n## {pathlib.Path(path).stem}\n")
-        out.append(table(load([path])).replace("-XX:ObjectAlignmentInBytes=16 -XX:LoopUnrollLimit=400", "S2"))
+        rows = load([path])
+        out.append(pairs(rows).replace("-XX:ObjectAlignmentInBytes=16 -XX:LoopUnrollLimit=400", "S2"))
+        out.append(table(rows).replace("-XX:ObjectAlignmentInBytes=16 -XX:LoopUnrollLimit=400", "S2"))
     print("\n".join(out))

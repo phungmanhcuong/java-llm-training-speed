@@ -2066,4 +2066,589 @@ final class Kernels {
         s33.intoArray(c, o3 + 3 * LANES);
         }
     }
+
+    /** 4 rows by 5 vectors, A repeated. */
+    static final class K4x5Rep implements Micro {
+        @Override
+        public int rows() {
+            return 4;
+        }
+
+        @Override
+        public int vectors() {
+            return 5;
+        }
+
+        @Override
+        public boolean repeated() {
+            return true;
+        }
+
+        @Override
+        public void run(float[] a, float[] b, int depth, float[] c, int c0, int stride, boolean fresh) {
+            if (fresh) {
+                fresh(a, b, depth, c, c0, stride);
+            } else {
+                load(a, b, depth, c, c0, stride);
+            }
+        }
+
+        private static void fresh(float[] a, float[] b, int depth, float[] c, int c0, int stride) {
+        int o0 = c0 + 0 * stride;
+        int o1 = c0 + 1 * stride;
+        int o2 = c0 + 2 * stride;
+        int o3 = c0 + 3 * stride;
+        FloatVector s00 = FloatVector.zero(SPECIES);
+        FloatVector s01 = FloatVector.zero(SPECIES);
+        FloatVector s02 = FloatVector.zero(SPECIES);
+        FloatVector s03 = FloatVector.zero(SPECIES);
+        FloatVector s04 = FloatVector.zero(SPECIES);
+        FloatVector s10 = FloatVector.zero(SPECIES);
+        FloatVector s11 = FloatVector.zero(SPECIES);
+        FloatVector s12 = FloatVector.zero(SPECIES);
+        FloatVector s13 = FloatVector.zero(SPECIES);
+        FloatVector s14 = FloatVector.zero(SPECIES);
+        FloatVector s20 = FloatVector.zero(SPECIES);
+        FloatVector s21 = FloatVector.zero(SPECIES);
+        FloatVector s22 = FloatVector.zero(SPECIES);
+        FloatVector s23 = FloatVector.zero(SPECIES);
+        FloatVector s24 = FloatVector.zero(SPECIES);
+        FloatVector s30 = FloatVector.zero(SPECIES);
+        FloatVector s31 = FloatVector.zero(SPECIES);
+        FloatVector s32 = FloatVector.zero(SPECIES);
+        FloatVector s33 = FloatVector.zero(SPECIES);
+        FloatVector s34 = FloatVector.zero(SPECIES);
+        for (int kk = 0; kk < depth; kk++) {
+            int ia = kk * (4 * LANES);
+            int ib = kk * (5 * LANES);
+            FloatVector x0 = FloatVector.fromArray(SPECIES, a, ia + 0 * LANES);
+            FloatVector x1 = FloatVector.fromArray(SPECIES, a, ia + 1 * LANES);
+            FloatVector x2 = FloatVector.fromArray(SPECIES, a, ia + 2 * LANES);
+            FloatVector x3 = FloatVector.fromArray(SPECIES, a, ia + 3 * LANES);
+            FloatVector y = FloatVector.fromArray(SPECIES, b, ib + 0 * LANES);
+            s00 = x0.fma(y, s00);
+            s10 = x1.fma(y, s10);
+            s20 = x2.fma(y, s20);
+            s30 = x3.fma(y, s30);
+            y = FloatVector.fromArray(SPECIES, b, ib + 1 * LANES);
+            s01 = x0.fma(y, s01);
+            s11 = x1.fma(y, s11);
+            s21 = x2.fma(y, s21);
+            s31 = x3.fma(y, s31);
+            y = FloatVector.fromArray(SPECIES, b, ib + 2 * LANES);
+            s02 = x0.fma(y, s02);
+            s12 = x1.fma(y, s12);
+            s22 = x2.fma(y, s22);
+            s32 = x3.fma(y, s32);
+            y = FloatVector.fromArray(SPECIES, b, ib + 3 * LANES);
+            s03 = x0.fma(y, s03);
+            s13 = x1.fma(y, s13);
+            s23 = x2.fma(y, s23);
+            s33 = x3.fma(y, s33);
+            y = FloatVector.fromArray(SPECIES, b, ib + 4 * LANES);
+            s04 = x0.fma(y, s04);
+            s14 = x1.fma(y, s14);
+            s24 = x2.fma(y, s24);
+            s34 = x3.fma(y, s34);
+        }
+        s00.intoArray(c, o0 + 0 * LANES);
+        s01.intoArray(c, o0 + 1 * LANES);
+        s02.intoArray(c, o0 + 2 * LANES);
+        s03.intoArray(c, o0 + 3 * LANES);
+        s04.intoArray(c, o0 + 4 * LANES);
+        s10.intoArray(c, o1 + 0 * LANES);
+        s11.intoArray(c, o1 + 1 * LANES);
+        s12.intoArray(c, o1 + 2 * LANES);
+        s13.intoArray(c, o1 + 3 * LANES);
+        s14.intoArray(c, o1 + 4 * LANES);
+        s20.intoArray(c, o2 + 0 * LANES);
+        s21.intoArray(c, o2 + 1 * LANES);
+        s22.intoArray(c, o2 + 2 * LANES);
+        s23.intoArray(c, o2 + 3 * LANES);
+        s24.intoArray(c, o2 + 4 * LANES);
+        s30.intoArray(c, o3 + 0 * LANES);
+        s31.intoArray(c, o3 + 1 * LANES);
+        s32.intoArray(c, o3 + 2 * LANES);
+        s33.intoArray(c, o3 + 3 * LANES);
+        s34.intoArray(c, o3 + 4 * LANES);
+        }
+
+        private static void load(float[] a, float[] b, int depth, float[] c, int c0, int stride) {
+        int o0 = c0 + 0 * stride;
+        int o1 = c0 + 1 * stride;
+        int o2 = c0 + 2 * stride;
+        int o3 = c0 + 3 * stride;
+        FloatVector s00 = FloatVector.fromArray(SPECIES, c, o0 + 0 * LANES);
+        FloatVector s01 = FloatVector.fromArray(SPECIES, c, o0 + 1 * LANES);
+        FloatVector s02 = FloatVector.fromArray(SPECIES, c, o0 + 2 * LANES);
+        FloatVector s03 = FloatVector.fromArray(SPECIES, c, o0 + 3 * LANES);
+        FloatVector s04 = FloatVector.fromArray(SPECIES, c, o0 + 4 * LANES);
+        FloatVector s10 = FloatVector.fromArray(SPECIES, c, o1 + 0 * LANES);
+        FloatVector s11 = FloatVector.fromArray(SPECIES, c, o1 + 1 * LANES);
+        FloatVector s12 = FloatVector.fromArray(SPECIES, c, o1 + 2 * LANES);
+        FloatVector s13 = FloatVector.fromArray(SPECIES, c, o1 + 3 * LANES);
+        FloatVector s14 = FloatVector.fromArray(SPECIES, c, o1 + 4 * LANES);
+        FloatVector s20 = FloatVector.fromArray(SPECIES, c, o2 + 0 * LANES);
+        FloatVector s21 = FloatVector.fromArray(SPECIES, c, o2 + 1 * LANES);
+        FloatVector s22 = FloatVector.fromArray(SPECIES, c, o2 + 2 * LANES);
+        FloatVector s23 = FloatVector.fromArray(SPECIES, c, o2 + 3 * LANES);
+        FloatVector s24 = FloatVector.fromArray(SPECIES, c, o2 + 4 * LANES);
+        FloatVector s30 = FloatVector.fromArray(SPECIES, c, o3 + 0 * LANES);
+        FloatVector s31 = FloatVector.fromArray(SPECIES, c, o3 + 1 * LANES);
+        FloatVector s32 = FloatVector.fromArray(SPECIES, c, o3 + 2 * LANES);
+        FloatVector s33 = FloatVector.fromArray(SPECIES, c, o3 + 3 * LANES);
+        FloatVector s34 = FloatVector.fromArray(SPECIES, c, o3 + 4 * LANES);
+        for (int kk = 0; kk < depth; kk++) {
+            int ia = kk * (4 * LANES);
+            int ib = kk * (5 * LANES);
+            FloatVector x0 = FloatVector.fromArray(SPECIES, a, ia + 0 * LANES);
+            FloatVector x1 = FloatVector.fromArray(SPECIES, a, ia + 1 * LANES);
+            FloatVector x2 = FloatVector.fromArray(SPECIES, a, ia + 2 * LANES);
+            FloatVector x3 = FloatVector.fromArray(SPECIES, a, ia + 3 * LANES);
+            FloatVector y = FloatVector.fromArray(SPECIES, b, ib + 0 * LANES);
+            s00 = x0.fma(y, s00);
+            s10 = x1.fma(y, s10);
+            s20 = x2.fma(y, s20);
+            s30 = x3.fma(y, s30);
+            y = FloatVector.fromArray(SPECIES, b, ib + 1 * LANES);
+            s01 = x0.fma(y, s01);
+            s11 = x1.fma(y, s11);
+            s21 = x2.fma(y, s21);
+            s31 = x3.fma(y, s31);
+            y = FloatVector.fromArray(SPECIES, b, ib + 2 * LANES);
+            s02 = x0.fma(y, s02);
+            s12 = x1.fma(y, s12);
+            s22 = x2.fma(y, s22);
+            s32 = x3.fma(y, s32);
+            y = FloatVector.fromArray(SPECIES, b, ib + 3 * LANES);
+            s03 = x0.fma(y, s03);
+            s13 = x1.fma(y, s13);
+            s23 = x2.fma(y, s23);
+            s33 = x3.fma(y, s33);
+            y = FloatVector.fromArray(SPECIES, b, ib + 4 * LANES);
+            s04 = x0.fma(y, s04);
+            s14 = x1.fma(y, s14);
+            s24 = x2.fma(y, s24);
+            s34 = x3.fma(y, s34);
+        }
+        s00.intoArray(c, o0 + 0 * LANES);
+        s01.intoArray(c, o0 + 1 * LANES);
+        s02.intoArray(c, o0 + 2 * LANES);
+        s03.intoArray(c, o0 + 3 * LANES);
+        s04.intoArray(c, o0 + 4 * LANES);
+        s10.intoArray(c, o1 + 0 * LANES);
+        s11.intoArray(c, o1 + 1 * LANES);
+        s12.intoArray(c, o1 + 2 * LANES);
+        s13.intoArray(c, o1 + 3 * LANES);
+        s14.intoArray(c, o1 + 4 * LANES);
+        s20.intoArray(c, o2 + 0 * LANES);
+        s21.intoArray(c, o2 + 1 * LANES);
+        s22.intoArray(c, o2 + 2 * LANES);
+        s23.intoArray(c, o2 + 3 * LANES);
+        s24.intoArray(c, o2 + 4 * LANES);
+        s30.intoArray(c, o3 + 0 * LANES);
+        s31.intoArray(c, o3 + 1 * LANES);
+        s32.intoArray(c, o3 + 2 * LANES);
+        s33.intoArray(c, o3 + 3 * LANES);
+        s34.intoArray(c, o3 + 4 * LANES);
+        }
+    }
+
+    /** 5 rows by 4 vectors, A repeated. */
+    static final class K5x4Rep implements Micro {
+        @Override
+        public int rows() {
+            return 5;
+        }
+
+        @Override
+        public int vectors() {
+            return 4;
+        }
+
+        @Override
+        public boolean repeated() {
+            return true;
+        }
+
+        @Override
+        public void run(float[] a, float[] b, int depth, float[] c, int c0, int stride, boolean fresh) {
+            if (fresh) {
+                fresh(a, b, depth, c, c0, stride);
+            } else {
+                load(a, b, depth, c, c0, stride);
+            }
+        }
+
+        private static void fresh(float[] a, float[] b, int depth, float[] c, int c0, int stride) {
+        int o0 = c0 + 0 * stride;
+        int o1 = c0 + 1 * stride;
+        int o2 = c0 + 2 * stride;
+        int o3 = c0 + 3 * stride;
+        int o4 = c0 + 4 * stride;
+        FloatVector s00 = FloatVector.zero(SPECIES);
+        FloatVector s01 = FloatVector.zero(SPECIES);
+        FloatVector s02 = FloatVector.zero(SPECIES);
+        FloatVector s03 = FloatVector.zero(SPECIES);
+        FloatVector s10 = FloatVector.zero(SPECIES);
+        FloatVector s11 = FloatVector.zero(SPECIES);
+        FloatVector s12 = FloatVector.zero(SPECIES);
+        FloatVector s13 = FloatVector.zero(SPECIES);
+        FloatVector s20 = FloatVector.zero(SPECIES);
+        FloatVector s21 = FloatVector.zero(SPECIES);
+        FloatVector s22 = FloatVector.zero(SPECIES);
+        FloatVector s23 = FloatVector.zero(SPECIES);
+        FloatVector s30 = FloatVector.zero(SPECIES);
+        FloatVector s31 = FloatVector.zero(SPECIES);
+        FloatVector s32 = FloatVector.zero(SPECIES);
+        FloatVector s33 = FloatVector.zero(SPECIES);
+        FloatVector s40 = FloatVector.zero(SPECIES);
+        FloatVector s41 = FloatVector.zero(SPECIES);
+        FloatVector s42 = FloatVector.zero(SPECIES);
+        FloatVector s43 = FloatVector.zero(SPECIES);
+        for (int kk = 0; kk < depth; kk++) {
+            int ia = kk * (5 * LANES);
+            int ib = kk * (4 * LANES);
+            FloatVector x0 = FloatVector.fromArray(SPECIES, a, ia + 0 * LANES);
+            FloatVector x1 = FloatVector.fromArray(SPECIES, a, ia + 1 * LANES);
+            FloatVector x2 = FloatVector.fromArray(SPECIES, a, ia + 2 * LANES);
+            FloatVector x3 = FloatVector.fromArray(SPECIES, a, ia + 3 * LANES);
+            FloatVector x4 = FloatVector.fromArray(SPECIES, a, ia + 4 * LANES);
+            FloatVector y = FloatVector.fromArray(SPECIES, b, ib + 0 * LANES);
+            s00 = x0.fma(y, s00);
+            s10 = x1.fma(y, s10);
+            s20 = x2.fma(y, s20);
+            s30 = x3.fma(y, s30);
+            s40 = x4.fma(y, s40);
+            y = FloatVector.fromArray(SPECIES, b, ib + 1 * LANES);
+            s01 = x0.fma(y, s01);
+            s11 = x1.fma(y, s11);
+            s21 = x2.fma(y, s21);
+            s31 = x3.fma(y, s31);
+            s41 = x4.fma(y, s41);
+            y = FloatVector.fromArray(SPECIES, b, ib + 2 * LANES);
+            s02 = x0.fma(y, s02);
+            s12 = x1.fma(y, s12);
+            s22 = x2.fma(y, s22);
+            s32 = x3.fma(y, s32);
+            s42 = x4.fma(y, s42);
+            y = FloatVector.fromArray(SPECIES, b, ib + 3 * LANES);
+            s03 = x0.fma(y, s03);
+            s13 = x1.fma(y, s13);
+            s23 = x2.fma(y, s23);
+            s33 = x3.fma(y, s33);
+            s43 = x4.fma(y, s43);
+        }
+        s00.intoArray(c, o0 + 0 * LANES);
+        s01.intoArray(c, o0 + 1 * LANES);
+        s02.intoArray(c, o0 + 2 * LANES);
+        s03.intoArray(c, o0 + 3 * LANES);
+        s10.intoArray(c, o1 + 0 * LANES);
+        s11.intoArray(c, o1 + 1 * LANES);
+        s12.intoArray(c, o1 + 2 * LANES);
+        s13.intoArray(c, o1 + 3 * LANES);
+        s20.intoArray(c, o2 + 0 * LANES);
+        s21.intoArray(c, o2 + 1 * LANES);
+        s22.intoArray(c, o2 + 2 * LANES);
+        s23.intoArray(c, o2 + 3 * LANES);
+        s30.intoArray(c, o3 + 0 * LANES);
+        s31.intoArray(c, o3 + 1 * LANES);
+        s32.intoArray(c, o3 + 2 * LANES);
+        s33.intoArray(c, o3 + 3 * LANES);
+        s40.intoArray(c, o4 + 0 * LANES);
+        s41.intoArray(c, o4 + 1 * LANES);
+        s42.intoArray(c, o4 + 2 * LANES);
+        s43.intoArray(c, o4 + 3 * LANES);
+        }
+
+        private static void load(float[] a, float[] b, int depth, float[] c, int c0, int stride) {
+        int o0 = c0 + 0 * stride;
+        int o1 = c0 + 1 * stride;
+        int o2 = c0 + 2 * stride;
+        int o3 = c0 + 3 * stride;
+        int o4 = c0 + 4 * stride;
+        FloatVector s00 = FloatVector.fromArray(SPECIES, c, o0 + 0 * LANES);
+        FloatVector s01 = FloatVector.fromArray(SPECIES, c, o0 + 1 * LANES);
+        FloatVector s02 = FloatVector.fromArray(SPECIES, c, o0 + 2 * LANES);
+        FloatVector s03 = FloatVector.fromArray(SPECIES, c, o0 + 3 * LANES);
+        FloatVector s10 = FloatVector.fromArray(SPECIES, c, o1 + 0 * LANES);
+        FloatVector s11 = FloatVector.fromArray(SPECIES, c, o1 + 1 * LANES);
+        FloatVector s12 = FloatVector.fromArray(SPECIES, c, o1 + 2 * LANES);
+        FloatVector s13 = FloatVector.fromArray(SPECIES, c, o1 + 3 * LANES);
+        FloatVector s20 = FloatVector.fromArray(SPECIES, c, o2 + 0 * LANES);
+        FloatVector s21 = FloatVector.fromArray(SPECIES, c, o2 + 1 * LANES);
+        FloatVector s22 = FloatVector.fromArray(SPECIES, c, o2 + 2 * LANES);
+        FloatVector s23 = FloatVector.fromArray(SPECIES, c, o2 + 3 * LANES);
+        FloatVector s30 = FloatVector.fromArray(SPECIES, c, o3 + 0 * LANES);
+        FloatVector s31 = FloatVector.fromArray(SPECIES, c, o3 + 1 * LANES);
+        FloatVector s32 = FloatVector.fromArray(SPECIES, c, o3 + 2 * LANES);
+        FloatVector s33 = FloatVector.fromArray(SPECIES, c, o3 + 3 * LANES);
+        FloatVector s40 = FloatVector.fromArray(SPECIES, c, o4 + 0 * LANES);
+        FloatVector s41 = FloatVector.fromArray(SPECIES, c, o4 + 1 * LANES);
+        FloatVector s42 = FloatVector.fromArray(SPECIES, c, o4 + 2 * LANES);
+        FloatVector s43 = FloatVector.fromArray(SPECIES, c, o4 + 3 * LANES);
+        for (int kk = 0; kk < depth; kk++) {
+            int ia = kk * (5 * LANES);
+            int ib = kk * (4 * LANES);
+            FloatVector x0 = FloatVector.fromArray(SPECIES, a, ia + 0 * LANES);
+            FloatVector x1 = FloatVector.fromArray(SPECIES, a, ia + 1 * LANES);
+            FloatVector x2 = FloatVector.fromArray(SPECIES, a, ia + 2 * LANES);
+            FloatVector x3 = FloatVector.fromArray(SPECIES, a, ia + 3 * LANES);
+            FloatVector x4 = FloatVector.fromArray(SPECIES, a, ia + 4 * LANES);
+            FloatVector y = FloatVector.fromArray(SPECIES, b, ib + 0 * LANES);
+            s00 = x0.fma(y, s00);
+            s10 = x1.fma(y, s10);
+            s20 = x2.fma(y, s20);
+            s30 = x3.fma(y, s30);
+            s40 = x4.fma(y, s40);
+            y = FloatVector.fromArray(SPECIES, b, ib + 1 * LANES);
+            s01 = x0.fma(y, s01);
+            s11 = x1.fma(y, s11);
+            s21 = x2.fma(y, s21);
+            s31 = x3.fma(y, s31);
+            s41 = x4.fma(y, s41);
+            y = FloatVector.fromArray(SPECIES, b, ib + 2 * LANES);
+            s02 = x0.fma(y, s02);
+            s12 = x1.fma(y, s12);
+            s22 = x2.fma(y, s22);
+            s32 = x3.fma(y, s32);
+            s42 = x4.fma(y, s42);
+            y = FloatVector.fromArray(SPECIES, b, ib + 3 * LANES);
+            s03 = x0.fma(y, s03);
+            s13 = x1.fma(y, s13);
+            s23 = x2.fma(y, s23);
+            s33 = x3.fma(y, s33);
+            s43 = x4.fma(y, s43);
+        }
+        s00.intoArray(c, o0 + 0 * LANES);
+        s01.intoArray(c, o0 + 1 * LANES);
+        s02.intoArray(c, o0 + 2 * LANES);
+        s03.intoArray(c, o0 + 3 * LANES);
+        s10.intoArray(c, o1 + 0 * LANES);
+        s11.intoArray(c, o1 + 1 * LANES);
+        s12.intoArray(c, o1 + 2 * LANES);
+        s13.intoArray(c, o1 + 3 * LANES);
+        s20.intoArray(c, o2 + 0 * LANES);
+        s21.intoArray(c, o2 + 1 * LANES);
+        s22.intoArray(c, o2 + 2 * LANES);
+        s23.intoArray(c, o2 + 3 * LANES);
+        s30.intoArray(c, o3 + 0 * LANES);
+        s31.intoArray(c, o3 + 1 * LANES);
+        s32.intoArray(c, o3 + 2 * LANES);
+        s33.intoArray(c, o3 + 3 * LANES);
+        s40.intoArray(c, o4 + 0 * LANES);
+        s41.intoArray(c, o4 + 1 * LANES);
+        s42.intoArray(c, o4 + 2 * LANES);
+        s43.intoArray(c, o4 + 3 * LANES);
+        }
+    }
+
+    /** 4 rows by 6 vectors, A repeated, positions grow by a constant. */
+    static final class K4x6RepInc implements Micro {
+        @Override
+        public int rows() {
+            return 4;
+        }
+
+        @Override
+        public int vectors() {
+            return 6;
+        }
+
+        @Override
+        public boolean repeated() {
+            return true;
+        }
+
+        @Override
+        public void run(float[] a, float[] b, int depth, float[] c, int c0, int stride, boolean fresh) {
+            if (fresh) {
+                fresh(a, b, depth, c, c0, stride);
+            } else {
+                load(a, b, depth, c, c0, stride);
+            }
+        }
+
+        private static void fresh(float[] a, float[] b, int depth, float[] c, int c0, int stride) {
+        int o0 = c0 + 0 * stride;
+        int o1 = c0 + 1 * stride;
+        int o2 = c0 + 2 * stride;
+        int o3 = c0 + 3 * stride;
+        FloatVector s00 = FloatVector.zero(SPECIES);
+        FloatVector s01 = FloatVector.zero(SPECIES);
+        FloatVector s02 = FloatVector.zero(SPECIES);
+        FloatVector s03 = FloatVector.zero(SPECIES);
+        FloatVector s04 = FloatVector.zero(SPECIES);
+        FloatVector s05 = FloatVector.zero(SPECIES);
+        FloatVector s10 = FloatVector.zero(SPECIES);
+        FloatVector s11 = FloatVector.zero(SPECIES);
+        FloatVector s12 = FloatVector.zero(SPECIES);
+        FloatVector s13 = FloatVector.zero(SPECIES);
+        FloatVector s14 = FloatVector.zero(SPECIES);
+        FloatVector s15 = FloatVector.zero(SPECIES);
+        FloatVector s20 = FloatVector.zero(SPECIES);
+        FloatVector s21 = FloatVector.zero(SPECIES);
+        FloatVector s22 = FloatVector.zero(SPECIES);
+        FloatVector s23 = FloatVector.zero(SPECIES);
+        FloatVector s24 = FloatVector.zero(SPECIES);
+        FloatVector s25 = FloatVector.zero(SPECIES);
+        FloatVector s30 = FloatVector.zero(SPECIES);
+        FloatVector s31 = FloatVector.zero(SPECIES);
+        FloatVector s32 = FloatVector.zero(SPECIES);
+        FloatVector s33 = FloatVector.zero(SPECIES);
+        FloatVector s34 = FloatVector.zero(SPECIES);
+        FloatVector s35 = FloatVector.zero(SPECIES);
+        for (int kk = 0, ia = 0, ib = 0; kk < depth; kk++, ia += 4 * LANES, ib += 6 * LANES) {
+            FloatVector x0 = FloatVector.fromArray(SPECIES, a, ia + 0 * LANES);
+            FloatVector x1 = FloatVector.fromArray(SPECIES, a, ia + 1 * LANES);
+            FloatVector x2 = FloatVector.fromArray(SPECIES, a, ia + 2 * LANES);
+            FloatVector x3 = FloatVector.fromArray(SPECIES, a, ia + 3 * LANES);
+            FloatVector y = FloatVector.fromArray(SPECIES, b, ib + 0 * LANES);
+            s00 = x0.fma(y, s00);
+            s10 = x1.fma(y, s10);
+            s20 = x2.fma(y, s20);
+            s30 = x3.fma(y, s30);
+            y = FloatVector.fromArray(SPECIES, b, ib + 1 * LANES);
+            s01 = x0.fma(y, s01);
+            s11 = x1.fma(y, s11);
+            s21 = x2.fma(y, s21);
+            s31 = x3.fma(y, s31);
+            y = FloatVector.fromArray(SPECIES, b, ib + 2 * LANES);
+            s02 = x0.fma(y, s02);
+            s12 = x1.fma(y, s12);
+            s22 = x2.fma(y, s22);
+            s32 = x3.fma(y, s32);
+            y = FloatVector.fromArray(SPECIES, b, ib + 3 * LANES);
+            s03 = x0.fma(y, s03);
+            s13 = x1.fma(y, s13);
+            s23 = x2.fma(y, s23);
+            s33 = x3.fma(y, s33);
+            y = FloatVector.fromArray(SPECIES, b, ib + 4 * LANES);
+            s04 = x0.fma(y, s04);
+            s14 = x1.fma(y, s14);
+            s24 = x2.fma(y, s24);
+            s34 = x3.fma(y, s34);
+            y = FloatVector.fromArray(SPECIES, b, ib + 5 * LANES);
+            s05 = x0.fma(y, s05);
+            s15 = x1.fma(y, s15);
+            s25 = x2.fma(y, s25);
+            s35 = x3.fma(y, s35);
+        }
+        s00.intoArray(c, o0 + 0 * LANES);
+        s01.intoArray(c, o0 + 1 * LANES);
+        s02.intoArray(c, o0 + 2 * LANES);
+        s03.intoArray(c, o0 + 3 * LANES);
+        s04.intoArray(c, o0 + 4 * LANES);
+        s05.intoArray(c, o0 + 5 * LANES);
+        s10.intoArray(c, o1 + 0 * LANES);
+        s11.intoArray(c, o1 + 1 * LANES);
+        s12.intoArray(c, o1 + 2 * LANES);
+        s13.intoArray(c, o1 + 3 * LANES);
+        s14.intoArray(c, o1 + 4 * LANES);
+        s15.intoArray(c, o1 + 5 * LANES);
+        s20.intoArray(c, o2 + 0 * LANES);
+        s21.intoArray(c, o2 + 1 * LANES);
+        s22.intoArray(c, o2 + 2 * LANES);
+        s23.intoArray(c, o2 + 3 * LANES);
+        s24.intoArray(c, o2 + 4 * LANES);
+        s25.intoArray(c, o2 + 5 * LANES);
+        s30.intoArray(c, o3 + 0 * LANES);
+        s31.intoArray(c, o3 + 1 * LANES);
+        s32.intoArray(c, o3 + 2 * LANES);
+        s33.intoArray(c, o3 + 3 * LANES);
+        s34.intoArray(c, o3 + 4 * LANES);
+        s35.intoArray(c, o3 + 5 * LANES);
+        }
+
+        private static void load(float[] a, float[] b, int depth, float[] c, int c0, int stride) {
+        int o0 = c0 + 0 * stride;
+        int o1 = c0 + 1 * stride;
+        int o2 = c0 + 2 * stride;
+        int o3 = c0 + 3 * stride;
+        FloatVector s00 = FloatVector.fromArray(SPECIES, c, o0 + 0 * LANES);
+        FloatVector s01 = FloatVector.fromArray(SPECIES, c, o0 + 1 * LANES);
+        FloatVector s02 = FloatVector.fromArray(SPECIES, c, o0 + 2 * LANES);
+        FloatVector s03 = FloatVector.fromArray(SPECIES, c, o0 + 3 * LANES);
+        FloatVector s04 = FloatVector.fromArray(SPECIES, c, o0 + 4 * LANES);
+        FloatVector s05 = FloatVector.fromArray(SPECIES, c, o0 + 5 * LANES);
+        FloatVector s10 = FloatVector.fromArray(SPECIES, c, o1 + 0 * LANES);
+        FloatVector s11 = FloatVector.fromArray(SPECIES, c, o1 + 1 * LANES);
+        FloatVector s12 = FloatVector.fromArray(SPECIES, c, o1 + 2 * LANES);
+        FloatVector s13 = FloatVector.fromArray(SPECIES, c, o1 + 3 * LANES);
+        FloatVector s14 = FloatVector.fromArray(SPECIES, c, o1 + 4 * LANES);
+        FloatVector s15 = FloatVector.fromArray(SPECIES, c, o1 + 5 * LANES);
+        FloatVector s20 = FloatVector.fromArray(SPECIES, c, o2 + 0 * LANES);
+        FloatVector s21 = FloatVector.fromArray(SPECIES, c, o2 + 1 * LANES);
+        FloatVector s22 = FloatVector.fromArray(SPECIES, c, o2 + 2 * LANES);
+        FloatVector s23 = FloatVector.fromArray(SPECIES, c, o2 + 3 * LANES);
+        FloatVector s24 = FloatVector.fromArray(SPECIES, c, o2 + 4 * LANES);
+        FloatVector s25 = FloatVector.fromArray(SPECIES, c, o2 + 5 * LANES);
+        FloatVector s30 = FloatVector.fromArray(SPECIES, c, o3 + 0 * LANES);
+        FloatVector s31 = FloatVector.fromArray(SPECIES, c, o3 + 1 * LANES);
+        FloatVector s32 = FloatVector.fromArray(SPECIES, c, o3 + 2 * LANES);
+        FloatVector s33 = FloatVector.fromArray(SPECIES, c, o3 + 3 * LANES);
+        FloatVector s34 = FloatVector.fromArray(SPECIES, c, o3 + 4 * LANES);
+        FloatVector s35 = FloatVector.fromArray(SPECIES, c, o3 + 5 * LANES);
+        for (int kk = 0, ia = 0, ib = 0; kk < depth; kk++, ia += 4 * LANES, ib += 6 * LANES) {
+            FloatVector x0 = FloatVector.fromArray(SPECIES, a, ia + 0 * LANES);
+            FloatVector x1 = FloatVector.fromArray(SPECIES, a, ia + 1 * LANES);
+            FloatVector x2 = FloatVector.fromArray(SPECIES, a, ia + 2 * LANES);
+            FloatVector x3 = FloatVector.fromArray(SPECIES, a, ia + 3 * LANES);
+            FloatVector y = FloatVector.fromArray(SPECIES, b, ib + 0 * LANES);
+            s00 = x0.fma(y, s00);
+            s10 = x1.fma(y, s10);
+            s20 = x2.fma(y, s20);
+            s30 = x3.fma(y, s30);
+            y = FloatVector.fromArray(SPECIES, b, ib + 1 * LANES);
+            s01 = x0.fma(y, s01);
+            s11 = x1.fma(y, s11);
+            s21 = x2.fma(y, s21);
+            s31 = x3.fma(y, s31);
+            y = FloatVector.fromArray(SPECIES, b, ib + 2 * LANES);
+            s02 = x0.fma(y, s02);
+            s12 = x1.fma(y, s12);
+            s22 = x2.fma(y, s22);
+            s32 = x3.fma(y, s32);
+            y = FloatVector.fromArray(SPECIES, b, ib + 3 * LANES);
+            s03 = x0.fma(y, s03);
+            s13 = x1.fma(y, s13);
+            s23 = x2.fma(y, s23);
+            s33 = x3.fma(y, s33);
+            y = FloatVector.fromArray(SPECIES, b, ib + 4 * LANES);
+            s04 = x0.fma(y, s04);
+            s14 = x1.fma(y, s14);
+            s24 = x2.fma(y, s24);
+            s34 = x3.fma(y, s34);
+            y = FloatVector.fromArray(SPECIES, b, ib + 5 * LANES);
+            s05 = x0.fma(y, s05);
+            s15 = x1.fma(y, s15);
+            s25 = x2.fma(y, s25);
+            s35 = x3.fma(y, s35);
+        }
+        s00.intoArray(c, o0 + 0 * LANES);
+        s01.intoArray(c, o0 + 1 * LANES);
+        s02.intoArray(c, o0 + 2 * LANES);
+        s03.intoArray(c, o0 + 3 * LANES);
+        s04.intoArray(c, o0 + 4 * LANES);
+        s05.intoArray(c, o0 + 5 * LANES);
+        s10.intoArray(c, o1 + 0 * LANES);
+        s11.intoArray(c, o1 + 1 * LANES);
+        s12.intoArray(c, o1 + 2 * LANES);
+        s13.intoArray(c, o1 + 3 * LANES);
+        s14.intoArray(c, o1 + 4 * LANES);
+        s15.intoArray(c, o1 + 5 * LANES);
+        s20.intoArray(c, o2 + 0 * LANES);
+        s21.intoArray(c, o2 + 1 * LANES);
+        s22.intoArray(c, o2 + 2 * LANES);
+        s23.intoArray(c, o2 + 3 * LANES);
+        s24.intoArray(c, o2 + 4 * LANES);
+        s25.intoArray(c, o2 + 5 * LANES);
+        s30.intoArray(c, o3 + 0 * LANES);
+        s31.intoArray(c, o3 + 1 * LANES);
+        s32.intoArray(c, o3 + 2 * LANES);
+        s33.intoArray(c, o3 + 3 * LANES);
+        s34.intoArray(c, o3 + 4 * LANES);
+        s35.intoArray(c, o3 + 5 * LANES);
+        }
+    }
 }
