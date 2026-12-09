@@ -56,6 +56,9 @@ public final class Gemm {
             case "k5x4bcpre" -> new Kernels.K5x4BcPre();
             case "k8x3bc" -> new Kernels.K8x3Bc();
             case "k4x4bcpre" -> new Kernels.K4x4BcPre();
+            case "k4x5rep" -> new Kernels.K4x5Rep();
+            case "k5x4rep" -> new Kernels.K5x4Rep();
+            case "k4x6repinc" -> new Kernels.K4x6RepInc();
             default -> throw new IllegalArgumentException(name);
         };
         int depth = 256;

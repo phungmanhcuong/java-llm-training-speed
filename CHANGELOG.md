@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-09
+
+### Added
+- `docs/guide.md`: what held up and what did not, where a SmolLM2 training step spends its time, how to measure.
+- A lab for merged products (`qkv512`, `gateup512`) and three kernels (4x5, 5x4, and positions that grow by a
+  constant). Results of batch 4 (these) and batch 5 (GraalVM 25 against Corretto 25 and 17).
+- `tools/report.py` shows runs done in turns as pairs; `tools/jfr_ops.py` groups a profile by your own code.
+
 ## [0.1.0] - 2026-12-09
 
 ### Added

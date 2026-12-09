@@ -22,7 +22,7 @@ import speed.mtj.VectorMatMul;
 public final class MatMulLab implements Lab {
     static final List<String> VARIANTS = List.of("mtj", "plain", "k4x6rep", "k4x6bc", "k6x4rep", "k6x4bc", "k6x4bcpre",
             "k5x4bc", "k5x4bcpre", "k8x3bc", "k4x4bcpre", "k4x6rep-zero", "k4x6rep-reuse", "k4x6rep-d512", "k4x6rep-g1",
-            "k4x6bc-d512", "k6x4reppre", "k4x6rep-grp4", "k4x6rep-grp8", "k4x6rep-reuse-zero");
+            "k4x6bc-d512", "k6x4reppre", "k4x6rep-grp4", "k4x6rep-grp8", "k4x6rep-reuse-zero", "k4x5rep", "k5x4rep", "k4x6repinc");
     private final Map<String, Gemm> made = new HashMap<>();
     private final String name;
     private final int m;

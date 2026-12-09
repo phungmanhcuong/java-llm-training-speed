@@ -24,13 +24,16 @@ An AWS Graviton2 server: 8 Arm Neoverse-N1 cores, 128-bit vectors (4 floats at a
 | Do four elementwise steps in one pass instead of four passes with a new array each | **2.8x faster** (1.53 ms to 0.54 ms, one core) |
 | Reuse arrays instead of making new ones (same four passes) | 1.26x faster on one core |
 | mini-torch-java's own thread pool against Java's ForkJoinPool, for many short loops | own pool **7x faster** (2.1 ms against 14.3 ms) |
-| Other block shapes for the matrix-product kernel (6x4, 5x4, 4x4, 8x3) | all slower: 0.38x to 0.90x of the current 4x6 kernel |
+| Other block shapes for the matrix-product kernel (6x4, 5x4, 4x5, 4x4, 8x3) | none faster: 0.38x to 1.00x of the current 4x6 kernel |
 | Broadcast each number of A inside the loop instead of storing it repeated | slower: 0.54x to 0.64x on Java 17; 0.71x to 0.79x on Java 21 and 25 (against the same Java's baseline) |
 | Java 21 or 25 instead of 17, same code | matrix product 5-9% slower on one core |
+| GraalVM 25 and its own compiler instead of the usual one | slower: matrix product 0.64x to 0.79x, Adam 0.53x to 0.70x |
+| Merge the Q, K and V products (or gate and up) into one wider product | no gain: 0.71x to 1.03x |
 | Several JVM switches (huge pages, ParallelGC, prefetch distance, unroll limits 120-800) | no gain: 0.92x to 1.02x |
 | Two or four e^x calculations side by side in a softmax | 2x slower |
 
-The full tables, with every run: [docs/results.md](docs/results.md).
+What it all means, in one page: [docs/guide.md](docs/guide.md). The full tables, with every run:
+[docs/results.md](docs/results.md).
 
 **The main open question:** the matrix product is still about 1.2x slower than PyTorch's on one core. Every kernel
 change tried so far is slower than the current one. The likely reason, from the model's review (not yet confirmed
@@ -53,6 +56,7 @@ python3 tools/report.py results/mine.jsonl       # the tables
 
 | Page | What it covers |
 |---|---|
+| [docs/guide.md](docs/guide.md) | What held up and what did not, where the training time goes, how to measure |
 | [docs/method.md](docs/method.md) | How a number is measured, and what counts as a win |
 | [docs/results.md](docs/results.md) | Every run, lab by lab (written by `tools/report.py`) |
 | [CHANGELOG.md](CHANGELOG.md) | What changed, version by version |
