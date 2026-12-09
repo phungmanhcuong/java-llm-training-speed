@@ -84,6 +84,43 @@ def pairs(rows):
     return "\n".join(out)
 
 
+def mtj(rows):
+    """For results/mtj/*.jsonl, A/B runs on mini-torch-java itself: main against a pull request, in turns. One line
+    per thread count and part (forward, forward and backward): the middle turn of each build, the range, the speed
+    of the change turn by turn (above 1.00x is faster) and the machine's load average during the runs."""
+    first = rows[0]
+    out = [f"\n### {first['case']}: main against mini-torch-java pull request {first['pull_request']}, "
+           f"{first['n']:,} numbers\n",
+           "| threads | part | main ms (range) | change ms (range) | change, turn by turn | load average |",
+           "|---|---|---|---|---|---|"]
+    for threads in sorted({row["threads"] for row in rows}):
+        group = [row for row in rows if row["threads"] == threads]
+        loads = [row[k] for row in group for k in ("load_before", "load_after")]
+        for part, key in (("forward", "fwd_ms"), ("forward and backward", "fwdbwd_ms")):
+            by_turn = {}
+            for row in group:
+                by_turn.setdefault(row["turn"], {})[row["build"]] = row[key]
+            main = [t["main"] for t in by_turn.values()]
+            change = [t["change"] for t in by_turn.values()]
+            ratios = ", ".join(f"{t['main'] / t['change']:.2f}x" for t in by_turn.values())
+            out.append(f"| {threads} | {part} | {statistics.median(main):.1f} ({min(main):.1f}-{max(main):.1f}) | "
+                       f"{statistics.median(change):.1f} ({min(change):.1f}-{max(change):.1f}) | {ratios} | "
+                       f"{min(loads):.0f}-{max(loads):.0f} |")
+    return "\n".join(out)
+
+
+MTJ_HEADER = """
+## Measured on mini-torch-java
+
+Wins moved into mini-torch-java, timed there: main's build against the pull request's build, each in its own Java
+process, in turns (5 turns, the order switched each turn). One-thread runs are pinned to one core; Java 17 with S2.
+These runs were made while other programs kept the machine's load average at 24 to 37 on 8 cores, without the
+load check of `tools/run_labs.sh`. Times are therefore slower than on a quiet machine and swing between turns; read
+the turn-by-turn column, not the size of one number. Raw runs: `results/mtj/`; correctness checks:
+`results/evidence/`.
+"""
+
+
 HEADER = """# Results
 
 Written by `tools/report.py` from `results/*.jsonl`: do not edit by hand. How each number is measured:
@@ -107,4 +144,8 @@ if __name__ == "__main__":
         rows = load([path])
         out.append(pairs(rows).replace("-XX:ObjectAlignmentInBytes=16 -XX:LoopUnrollLimit=400", "S2"))
         out.append(table(rows).replace("-XX:ObjectAlignmentInBytes=16 -XX:LoopUnrollLimit=400", "S2"))
+    if not sys.argv[1:]:
+        out.append(MTJ_HEADER)
+        for path in sorted((ROOT / "results" / "mtj").glob("*.jsonl")):
+            out.append(mtj(load([path])))
     print("\n".join(out))

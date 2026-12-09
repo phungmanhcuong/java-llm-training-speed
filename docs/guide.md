@@ -51,6 +51,7 @@ Two traps when reading such a profile:
 | Four elementwise steps in one pass instead of four passes, each with a new array | 1.53 ms | 0.54 ms | 2.8x on one core |
 | The same four passes, writing into kept arrays instead of new ones | 1.53 ms | 1.22 ms | 1.26x on one core |
 | A full SmolLM2 training step with the faster Adam (8 threads, middle of 3 runs each, in turns) | 2.03 s | 1.88 s | 1.08x |
+| SmolLM2's gate, silu(gate) * up, forward and backward in one pass each instead of five passes, over 1.6 million numbers (one core, middle of 5 turns, in turns; busy machine) | 40.1 ms | 31.5 ms | about 1.25x (1.04x to 1.44x by turn); forward alone: no gain |
 | `silu` over 1.6 million numbers in 32-bit floats with the vector API and softmax's e^x, instead of one 64-bit `Math.exp` per number (one core, middle of 5 turns, in turns; busy machine, see below) | 77.6 ms forward, 136 ms with backward | 9.5 ms forward, 19.6 ms with backward | about 8x forward, 7x with backward |
 
 The rows above that are not marked "in turns" were single runs (batch 2). The gains are far larger than the noise
@@ -64,12 +65,18 @@ the single slowest run against the single fastest is 2.6x. A full training step 
 `silu` is about 2% of it, and at that load a step took 12 to 20 s instead of about 2 s. The raw runs and the
 training-loss check are in `results/evidence/silu-before-after.txt`.
 
+The one-pass gate was measured the same way, at a load average of 26 to 35. It won every turn of forward and
+backward (1.04x to 1.44x on one core, 1.13x to 2.30x on 8 threads), so it likely helps, but at that load the size is
+rough. A first version that worked out silu(x) again in the backward pass with a second division was slower on one
+core in 4 of 5 turns; the kept version shares one division between silu and its slope. Tables: the last section of
+[results.md](results.md); checks: `results/evidence/gate-before-after.txt`.
+
 Why the Adam change helps so much: the old loop turned every number into a 64-bit `double`, tested a setting inside
 the loop, and divided twice per weight. The new loop works out the constant parts once per step, stays in 32-bit
 floats, and handles 4 weights per instruction. The answer changes only in the last bits. On 8 threads the gain is
 smaller (4.7x), most likely because 8 cores reading 4 arrays of 8 million floats run into the memory's speed limit.
 This change is now in [mini-torch-java](https://github.com/phungmanhcuong/mini-torch-java) (pull request 14); the
-`silu` change is pull request 15.
+`silu` change is pull request 15, the one-pass gate pull request 16.
 
 Also kept as it was: mini-torch-java's own thread pool against Java's ForkJoinPool, for 200 short parallel loops on
 8 threads. The own pool took 2.1 ms and ForkJoinPool 14.3 ms, about 6.7x slower. That was one run each, not in

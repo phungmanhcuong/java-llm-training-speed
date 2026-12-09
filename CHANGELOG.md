@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.3] - 2026-12-09
+
+### Added
+- The one-pass gate of SmolLM2 (silu(gate) * up), measured on mini-torch-java (main against pull request 16, in
+  turns): forward and backward about 1.25x faster on one core, forward alone no gain; load 26-35 on 8 cores.
+- `results/mtj/`: the A/B runs on mini-torch-java (silu and the gate), and a section in `docs/results.md` that
+  `tools/report.py` writes from them.
+
 ## [0.2.2] - 2026-12-09
 
 ### Added
