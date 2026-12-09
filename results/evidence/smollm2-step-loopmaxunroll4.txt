@@ -1,0 +1,19 @@
+== plain turn 1 22:49:07, others 0.71
+{"engine":"mini-torch-java","case":"smollm2_training_step","threads":8,"runs":[2.670,1.994,1.928,2.119,1.806,1.811]}
+SMOLLM CHECK PASSED
+== extra turn 1 22:49:54, others 0.29
+{"engine":"mini-torch-java","case":"smollm2_training_step","threads":8,"runs":[3.203,2.024,2.369,1.903,1.755,1.768]}
+SMOLLM CHECK PASSED
+== plain turn 2 22:50:43, others 0.14
+{"engine":"mini-torch-java","case":"smollm2_training_step","threads":8,"runs":[2.820,2.574,2.132,1.720,1.722,1.838]}
+SMOLLM CHECK PASSED
+== extra turn 2 22:51:31, others 0.06
+{"engine":"mini-torch-java","case":"smollm2_training_step","threads":8,"runs":[2.895,2.301,2.077,2.033,1.990,2.067]}
+SMOLLM CHECK PASSED
+== plain turn 3 22:52:20, others 1.03
+{"engine":"mini-torch-java","case":"smollm2_training_step","threads":8,"runs":[2.738,2.223,1.965,1.850,1.921,1.892]}
+SMOLLM CHECK PASSED
+== extra turn 3 22:53:07, others 0.46
+{"engine":"mini-torch-java","case":"smollm2_training_step","threads":8,"runs":[2.511,2.288,1.904,1.758,1.757,1.819]}
+SMOLLM CHECK PASSED
+AB DONE 22:53:54

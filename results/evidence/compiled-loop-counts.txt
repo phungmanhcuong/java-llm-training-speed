@@ -1,0 +1,93 @@
+built
+== Java 17, matmul512 mtj
+speed.mtj.VectorMatMul::fourBySix {'instructions': 294, 'fmla': 192, 'vector_loads': 83, 'broadcasts': 0, 'spills': 6, 'per_fmla': 1.53}
+    loop 0x174 0x230 {'instructions': 48, 'fmla': 24, 'vector_loads': 10, 'broadcasts': 0, 'spills': 0, 'per_fmla': 2.0}
+    loop 0x260 0x6f4 {'instructions': 294, 'fmla': 192, 'vector_loads': 83, 'broadcasts': 0, 'spills': 6, 'per_fmla': 1.53}
+    loop 0x708 0x7c4 {'instructions': 48, 'fmla': 24, 'vector_loads': 10, 'broadcasts': 0, 'spills': 0, 'per_fmla': 2.0}
+== Java 17, matmul512 k4x6rep
+speed.labs.gemm.Kernels$K4x6Rep::load {'instructions': 313, 'fmla': 192, 'vector_loads': 91, 'broadcasts': 0, 'spills': 22, 'per_fmla': 1.63}
+    loop 0x17c 0x238 {'instructions': 48, 'fmla': 24, 'vector_loads': 10, 'broadcasts': 0, 'spills': 0, 'per_fmla': 2.0}
+    loop 0x260 0x740 {'instructions': 313, 'fmla': 192, 'vector_loads': 91, 'broadcasts': 0, 'spills': 22, 'per_fmla': 1.63}
+    loop 0x750 0x80c {'instructions': 48, 'fmla': 24, 'vector_loads': 10, 'broadcasts': 0, 'spills': 0, 'per_fmla': 2.0}
+== Java 17, matmul512 k4x6bc
+speed.labs.gemm.Kernels$K4x6Bc::load {'instructions': 58, 'fmla': 24, 'vector_loads': 6, 'broadcasts': 4, 'spills': 0, 'per_fmla': 2.42}
+    loop 0x18c 0x270 {'instructions': 58, 'fmla': 24, 'vector_loads': 6, 'broadcasts': 4, 'spills': 0, 'per_fmla': 2.42}
+    loop 0x370 0xbc4 {'instructions': 534, 'fmla': 192, 'vector_loads': 131, 'broadcasts': 32, 'spills': 166, 'per_fmla': 2.78}
+    loop 0xc04 0xcf0 {'instructions': 60, 'fmla': 24, 'vector_loads': 6, 'broadcasts': 4, 'spills': 0, 'per_fmla': 2.5}
+== Java 17, matmul512 k6x4rep
+speed.labs.gemm.Kernels$K6x4Rep::load {'instructions': 366, 'fmla': 192, 'vector_loads': 117, 'broadcasts': 0, 'spills': 74, 'per_fmla': 1.91}
+    loop 0x228 0x308 {'instructions': 57, 'fmla': 24, 'vector_loads': 12, 'broadcasts': 0, 'spills': 6, 'per_fmla': 2.38}
+    loop 0x330 0x8e4 {'instructions': 366, 'fmla': 192, 'vector_loads': 117, 'broadcasts': 0, 'spills': 74, 'per_fmla': 1.91}
+    loop 0x8f8 0x9d8 {'instructions': 57, 'fmla': 24, 'vector_loads': 14, 'broadcasts': 0, 'spills': 8, 'per_fmla': 2.38}
+== Java 17, matmul512 k6x4reppre
+speed.labs.gemm.Kernels$K6x4RepPre::load {'instructions': 365, 'fmla': 192, 'vector_loads': 117, 'broadcasts': 0, 'spills': 74, 'per_fmla': 1.9}
+    loop 0x200 0x2d8 {'instructions': 55, 'fmla': 24, 'vector_loads': 12, 'broadcasts': 0, 'spills': 6, 'per_fmla': 2.29}
+    loop 0x300 0x8b0 {'instructions': 365, 'fmla': 192, 'vector_loads': 117, 'broadcasts': 0, 'spills': 74, 'per_fmla': 1.9}
+    loop 0x8c4 0x9a4 {'instructions': 57, 'fmla': 24, 'vector_loads': 14, 'broadcasts': 0, 'spills': 8, 'per_fmla': 2.38}
+== Java 17, matmul512 k8x3bc
+speed.labs.gemm.Kernels$K8x3Bc::load {'instructions': 380, 'fmla': 96, 'vector_loads': 94, 'broadcasts': 32, 'spills': 156, 'per_fmla': 3.96}
+    loop 0x284 0x4a4 {'instructions': 137, 'fmla': 24, 'vector_loads': 19, 'broadcasts': 8, 'spills': 55, 'per_fmla': 5.71}
+    loop 0x550 0xb3c {'instructions': 380, 'fmla': 96, 'vector_loads': 94, 'broadcasts': 32, 'spills': 156, 'per_fmla': 3.96}
+    loop 0xb4c 0xd04 {'instructions': 111, 'fmla': 24, 'vector_loads': 26, 'broadcasts': 8, 'spills': 46, 'per_fmla': 4.62}
+== Java 17, softmax64x4096 twice
+speed.mtj.VectorRows::sumExp {'instructions': 33, 'fmla': 9, 'vector_loads': 1, 'broadcasts': 0, 'spills': 0, 'per_fmla': 3.67}
+    loop 0x1e0 0xbdc {'instructions': 640, 'fmla': 144, 'vector_loads': 293, 'broadcasts': 0, 'spills': 288, 'per_fmla': 4.44}
+    loop 0xc30 0xcb0 {'instructions': 33, 'fmla': 9, 'vector_loads': 1, 'broadcasts': 0, 'spills': 0, 'per_fmla': 3.67}
+    loop 0xc28 0xddc {'instructions': 110, 'fmla': 9, 'vector_loads': 2, 'broadcasts': 0, 'spills': 4, 'per_fmla': 12.22}
+== Java 17, softmax64x4096 acc
+speed.labs.rows.FastRows::sumExp2 {'instructions': 63, 'fmla': 18, 'vector_loads': 2, 'broadcasts': 0, 'spills': 0, 'per_fmla': 3.5}
+    loop 0x270 0xd28 {'instructions': 687, 'fmla': 144, 'vector_loads': 324, 'broadcasts': 0, 'spills': 344, 'per_fmla': 4.77}
+    loop 0xd80 0xe78 {'instructions': 63, 'fmla': 18, 'vector_loads': 2, 'broadcasts': 0, 'spills': 0, 'per_fmla': 3.5}
+    loop 0xd78 0x1040 {'instructions': 179, 'fmla': 18, 'vector_loads': 4, 'broadcasts': 0, 'spills': 8, 'per_fmla': 9.94}
+== Java 17, softmax64x4096 acc4
+speed.labs.rows.FastRows::sumExp4 {'instructions': 209, 'fmla': 18, 'vector_loads': 27, 'broadcasts': 0, 'spills': 41, 'per_fmla': 11.61}
+    loop 0x160 0x4a0 {'instructions': 209, 'fmla': 18, 'vector_loads': 27, 'broadcasts': 0, 'spills': 41, 'per_fmla': 11.61}
+== Java 25, matmul512 mtj
+speed.mtj.VectorMatMul::fourBySix {'instructions': 316, 'fmla': 192, 'vector_loads': 97, 'broadcasts': 0, 'spills': 34, 'per_fmla': 1.65}
+    loop 0x2e0 0x7cc {'instructions': 316, 'fmla': 192, 'vector_loads': 97, 'broadcasts': 0, 'spills': 34, 'per_fmla': 1.65}
+    loop 0x7d8 0x890 {'instructions': 47, 'fmla': 24, 'vector_loads': 13, 'broadcasts': 0, 'spills': 6, 'per_fmla': 1.96}
+    loop 0x24 0xe4c {'instructions': 907, 'fmla': 240, 'vector_loads': 149, 'broadcasts': 0, 'spills': 210, 'per_fmla': 3.78}
+== Java 25, matmul512 k4x6rep
+speed.labs.gemm.Kernels$K4x6Rep::load {'instructions': 315, 'fmla': 192, 'vector_loads': 96, 'broadcasts': 0, 'spills': 32, 'per_fmla': 1.64}
+    loop 0x2e0 0x7c8 {'instructions': 315, 'fmla': 192, 'vector_loads': 96, 'broadcasts': 0, 'spills': 32, 'per_fmla': 1.64}
+    loop 0x7d4 0x884 {'instructions': 45, 'fmla': 24, 'vector_loads': 12, 'broadcasts': 0, 'spills': 4, 'per_fmla': 1.88}
+    loop 0x24 0xe3c {'instructions': 903, 'fmla': 240, 'vector_loads': 146, 'broadcasts': 0, 'spills': 204, 'per_fmla': 3.76}
+== Java 25, matmul512 k4x6bc
+speed.labs.gemm.Kernels$K4x6Bc::load {'instructions': 211, 'fmla': 96, 'vector_loads': 48, 'broadcasts': 16, 'spills': 48, 'per_fmla': 2.2}
+    loop 0x2f0 0x638 {'instructions': 211, 'fmla': 96, 'vector_loads': 48, 'broadcasts': 16, 'spills': 48, 'per_fmla': 2.2}
+    loop 0x648 0x72c {'instructions': 58, 'fmla': 24, 'vector_loads': 12, 'broadcasts': 4, 'spills': 12, 'per_fmla': 2.42}
+    loop 0x24 0xd94 {'instructions': 861, 'fmla': 144, 'vector_loads': 97, 'broadcasts': 24, 'spills': 254, 'per_fmla': 5.98}
+== Java 25, matmul512 k6x4rep
+speed.labs.gemm.Kernels$K6x4Rep::load {'instructions': 314, 'fmla': 192, 'vector_loads': 97, 'broadcasts': 0, 'spills': 34, 'per_fmla': 1.64}
+    loop 0x350 0x834 {'instructions': 314, 'fmla': 192, 'vector_loads': 97, 'broadcasts': 0, 'spills': 34, 'per_fmla': 1.64}
+    loop 0x844 0x900 {'instructions': 48, 'fmla': 24, 'vector_loads': 13, 'broadcasts': 0, 'spills': 6, 'per_fmla': 2.0}
+    loop 0x24 0x1180 {'instructions': 1112, 'fmla': 240, 'vector_loads': 149, 'broadcasts': 0, 'spills': 284, 'per_fmla': 4.63}
+== Java 25, matmul512 k6x4reppre
+speed.labs.gemm.Kernels$K6x4RepPre::load {'instructions': 314, 'fmla': 192, 'vector_loads': 97, 'broadcasts': 0, 'spills': 34, 'per_fmla': 1.64}
+    loop 0x350 0x834 {'instructions': 314, 'fmla': 192, 'vector_loads': 97, 'broadcasts': 0, 'spills': 34, 'per_fmla': 1.64}
+    loop 0x844 0x900 {'instructions': 48, 'fmla': 24, 'vector_loads': 13, 'broadcasts': 0, 'spills': 6, 'per_fmla': 2.0}
+    loop 0x24 0x1180 {'instructions': 1112, 'fmla': 240, 'vector_loads': 149, 'broadcasts': 0, 'spills': 284, 'per_fmla': 4.63}
+== Java 25, matmul512 k8x3bc
+speed.labs.gemm.Kernels$K8x3Bc::load {'instructions': 268, 'fmla': 96, 'vector_loads': 55, 'broadcasts': 32, 'spills': 86, 'per_fmla': 2.79}
+    loop 0x3f0 0x81c {'instructions': 268, 'fmla': 96, 'vector_loads': 55, 'broadcasts': 32, 'spills': 86, 'per_fmla': 2.79}
+    loop 0x82c 0x950 {'instructions': 74, 'fmla': 24, 'vector_loads': 15, 'broadcasts': 8, 'spills': 24, 'per_fmla': 3.08}
+    loop 0x24 0x1618 {'instructions': 1406, 'fmla': 144, 'vector_loads': 112, 'broadcasts': 48, 'spills': 508, 'per_fmla': 9.76}
+== Java 25, softmax64x4096 twice
+speed.mtj.VectorRows::sumExp {'instructions': 57, 'fmla': 9, 'vector_loads': 1, 'broadcasts': 16, 'spills': 0, 'per_fmla': 6.33}
+    loop 0x210 0x10a8 {'instructions': 935, 'fmla': 144, 'vector_loads': 61, 'broadcasts': 256, 'spills': 63, 'per_fmla': 6.49}
+    loop 0x10bc 0x119c {'instructions': 57, 'fmla': 9, 'vector_loads': 1, 'broadcasts': 16, 'spills': 0, 'per_fmla': 6.33}
+    loop 0x10b4 0x12f0 {'instructions': 144, 'fmla': 9, 'vector_loads': 2, 'broadcasts': 19, 'spills': 4, 'per_fmla': 16.0}
+    loop 0x24 0x1344 {'instructions': 1225, 'fmla': 162, 'vector_loads': 64, 'broadcasts': 292, 'spills': 68, 'per_fmla': 7.56}
+== Java 25, softmax64x4096 acc
+speed.labs.rows.FastRows::sumExp2 {'instructions': 103, 'fmla': 18, 'vector_loads': 2, 'broadcasts': 32, 'spills': 0, 'per_fmla': 5.72}
+    loop 0x300 0x1378 {'instructions': 1055, 'fmla': 144, 'vector_loads': 154, 'broadcasts': 256, 'spills': 180, 'per_fmla': 7.33}
+    loop 0x138c 0x1524 {'instructions': 103, 'fmla': 18, 'vector_loads': 2, 'broadcasts': 32, 'spills': 0, 'per_fmla': 5.72}
+    loop 0x1384 0x1740 {'instructions': 240, 'fmla': 18, 'vector_loads': 4, 'broadcasts': 38, 'spills': 10, 'per_fmla': 13.33}
+    loop 0x24 0x179c {'instructions': 1503, 'fmla': 180, 'vector_loads': 161, 'broadcasts': 328, 'spills': 193, 'per_fmla': 8.35}
+== Java 25, softmax64x4096 acc4
+speed.labs.rows.FastRows::sumExp4 {'instructions': 236, 'fmla': 18, 'vector_loads': 11, 'broadcasts': 32, 'spills': 10, 'per_fmla': 13.11}
+    loop 0x150 0x4fc {'instructions': 236, 'fmla': 18, 'vector_loads': 11, 'broadcasts': 32, 'spills': 10, 'per_fmla': 13.11}
+    loop 0x24 0xa2c {'instructions': 643, 'fmla': 18, 'vector_loads': 24, 'broadcasts': 53, 'spills': 55, 'per_fmla': 35.72}
+ASM DONE 22:33:19
+
+[exited with code 0]

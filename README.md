@@ -23,14 +23,14 @@ An AWS Graviton2 server: 8 Arm Neoverse-N1 cores, 128-bit vectors (4 floats at a
 | Adam optimizer step in 32-bit floats with Java's vector API (instead of 64-bit math, one weight at a time) | **6.6x faster** (96.7 ms to 14.6 ms for 8 million weights, one core). Now in mini-torch-java. |
 | Do four elementwise steps in one pass instead of four passes with a new array each | **2.8x faster** (1.53 ms to 0.54 ms, one core) |
 | Reuse arrays instead of making new ones (same four passes) | 1.26x faster on one core |
-| mini-torch-java's own thread pool against Java's ForkJoinPool, for many short loops | own pool **7x faster** (2.1 ms against 14.3 ms) |
-| Other block shapes for the matrix-product kernel (6x4, 5x4, 4x5, 4x4, 8x3) | none faster: 0.38x to 1.00x of the current 4x6 kernel |
+| mini-torch-java's own thread pool against Java's ForkJoinPool, for many short loops | own pool about **6.7x faster** (2.1 ms against 14.3 ms) |
+| Other block shapes for the matrix-product kernel (6x4, 5x4, 4x5, 4x4, 8x3) | none clearly faster: 0.38x to 1.10x of the current 4x6 kernel (the 1.10x pair had a slow baseline run) |
 | Broadcast each number of A inside the loop instead of storing it repeated | slower: 0.54x to 0.64x on Java 17; 0.71x to 0.79x on Java 21 and 25 (against the same Java's baseline) |
 | Java 21 or 25 instead of 17, same code | matrix product 5-9% slower on one core |
-| GraalVM 25 and its own compiler instead of the usual one | slower: matrix product 0.64x to 0.79x, Adam 0.53x to 0.70x |
-| Merge the Q, K and V products (or gate and up) into one wider product | no gain: 0.71x to 1.03x |
-| Several JVM switches (huge pages, ParallelGC, prefetch distance, unroll limits 120-800) | no gain: 0.92x to 1.02x |
-| Two or four e^x calculations side by side in a softmax | 2x slower |
+| GraalVM 25 and its own compiler instead of the usual one | slower: matrix product 0.76x to 0.79x against Corretto 25 in quiet runs, Adam 0.53x to 0.70x |
+| Merge the Q, K and V products (or gate and up) into one wider product | no gain: 0.94x to 1.03x in quiet runs |
+| Several JVM switches (huge pages, ParallelGC, prefetch distance, unroll limits 120-800) | no clear gain: 0.92x to 1.02x, except single runs on 512x512 against a slow baseline run |
+| Two or four e^x calculations side by side in a softmax | 2x slower than one |
 
 What it all means, in one page: [docs/guide.md](docs/guide.md). The full tables, with every run:
 [docs/results.md](docs/results.md).

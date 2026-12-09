@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] - 2026-12-09
+
+### Fixed
+- The guide and README after a hostile review: they now say which results were run in turns and which were single
+  runs, quote the quiet pairs where other programs loaded one side of a pair, and correct five ranges (broadcast,
+  GraalVM, buffer reuse, the two switches, block shapes). A "limits" section lists what the method cannot show.
+- `results/evidence/`: the profile, the full training-step timings and the compiled-loop counts the guide quotes.
+
 ## [0.2.0] - 2026-12-09
 
 ### Added
