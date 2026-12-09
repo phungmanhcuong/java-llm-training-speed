@@ -51,15 +51,25 @@ Two traps when reading such a profile:
 | Four elementwise steps in one pass instead of four passes, each with a new array | 1.53 ms | 0.54 ms | 2.8x on one core |
 | The same four passes, writing into kept arrays instead of new ones | 1.53 ms | 1.22 ms | 1.26x on one core |
 | A full SmolLM2 training step with the faster Adam (8 threads, middle of 3 runs each, in turns) | 2.03 s | 1.88 s | 1.08x |
+| `silu` over 1.6 million numbers in 32-bit floats with the vector API and softmax's e^x, instead of one 64-bit `Math.exp` per number (one core, middle of 5 turns, in turns; busy machine, see below) | 77.6 ms forward, 136 ms with backward | 9.5 ms forward, 19.6 ms with backward | about 8x forward, 7x with backward |
 
 The rows above that are not marked "in turns" were single runs (batch 2). The gains are far larger than the noise
 between runs, so they hold anyway.
+
+The `silu` row was measured later, on mini-torch-java itself (main against pull request 15, 5 turns, order switched
+each turn), while other programs kept the machine's load average at 25 to 36 on 8 cores. Its times are slower than a
+quiet machine would give, and runs of the same build swung by up to 2.5x. The gap between the builds is still far
+larger: the slowest turn of the new code against the fastest turn of the old is 7.1x (forward, one core), and even
+the single slowest run against the single fastest is 2.6x. A full training step was not timed:
+`silu` is about 2% of it, and at that load a step took 12 to 20 s instead of about 2 s. The raw runs and the
+training-loss check are in `results/evidence/silu-before-after.txt`.
 
 Why the Adam change helps so much: the old loop turned every number into a 64-bit `double`, tested a setting inside
 the loop, and divided twice per weight. The new loop works out the constant parts once per step, stays in 32-bit
 floats, and handles 4 weights per instruction. The answer changes only in the last bits. On 8 threads the gain is
 smaller (4.7x), most likely because 8 cores reading 4 arrays of 8 million floats run into the memory's speed limit.
-This change is now in [mini-torch-java](https://github.com/phungmanhcuong/mini-torch-java) (pull request 14).
+This change is now in [mini-torch-java](https://github.com/phungmanhcuong/mini-torch-java) (pull request 14); the
+`silu` change is pull request 15.
 
 Also kept as it was: mini-torch-java's own thread pool against Java's ForkJoinPool, for 200 short parallel loops on
 8 threads. The own pool took 2.1 ms and ForkJoinPool 14.3 ms, about 6.7x slower. That was one run each, not in
