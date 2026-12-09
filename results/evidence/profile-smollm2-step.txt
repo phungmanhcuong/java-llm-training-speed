@@ -1,0 +1,69 @@
+step    1  loss 1.9316    5.72 s  elapsed     5.7 s  old loss 1.9317  old  7.61 s
+step    2  loss 1.4478    3.90 s  elapsed     9.6 s  old loss 1.4478  old  6.06 s
+step    3  loss 0.8549    3.65 s  elapsed    13.3 s  old loss 0.8549  old  6.23 s
+step    4  loss 0.2685    3.67 s  elapsed    16.9 s  old loss 0.2685  old  5.89 s
+step    5  loss 0.1115    3.69 s  elapsed    20.6 s  old loss 0.1115  old  6.48 s
+5109 samples
+-- the first own frame (not the thread pool)
+ 66.4%  minitorch.VectorMatMul.fourBySix
+ 10.9%  (none)
+  2.8%  minitorch.VectorMatMul.repeat
+  2.1%  minitorch.Torch.rand
+  1.8%  minitorch.VectorMatMul.panel
+  1.7%  minitorch.io.Safetensors.tensor
+  1.4%  minitorch.Tensor.lambda$silu$41
+  1.3%  minitorch.optim.VectorAdamLoop.run
+  1.2%  minitorch.Tensor.lambda$plus$1
+  1.1%  minitorch.VectorMatMul.lambda$multiply$1
+  1.1%  minitorch.VectorMatMul.multiply
+  1.0%  minitorch.Broadcast.lambda$permute$0
+  0.8%  minitorch.VectorRows.sumExp
+  0.7%  minitorch.nn.Utils.lambda$clipGradNorm$1
+  0.6%  minitorch.VectorMatMul.fourByTwo
+  0.4%  minitorch.Tensor.lambda$silu$40
+  0.4%  minitorch.VectorRows.normSums
+  0.3%  minitorch.VectorRows.sumSquares
+  0.3%  minitorch.VectorRows.normGradient
+  0.3%  minitorch.io.Safetensors.save
+  0.3%  minitorch.Shape.<init>
+  0.3%  minitorch.VectorRows.exp
+  0.2%  minitorch.nn.Init.uniform
+  0.2%  minitorch.VectorRows.shiftScale
+  0.2%  minitorch.VectorRows.expScaled
+  0.2%  minitorch.VectorRows.scaleByWeights
+  0.2%  minitorch.optim.VectorAdamLoop.step
+  0.2%  minitorch.Tensor.lambda$add$5
+  0.2%  minitorch.Tensor.lambda$indexSelect$50
+  0.2%  minitorch.VectorRows.total
+-- the operation (first Tensor or Functional frame)
+ 76.7%  (none)
+  8.8%  minitorch.nn.Functional.lambda$linear$1
+  5.2%  minitorch.nn.Functional.linear
+  1.4%  minitorch.Tensor.lambda$silu$41
+  1.2%  minitorch.Tensor.lambda$plus$1
+  1.1%  minitorch.Tensor.lambda$tables$44
+  0.9%  minitorch.nn.Functional.lambda$crossEntropy$3
+  0.8%  minitorch.nn.Functional.lambda$normalize$6
+  0.7%  minitorch.nn.Functional.lambda$normalize$7
+  0.6%  minitorch.Tensor.lambda$tables$43
+  0.4%  minitorch.Tensor.lambda$silu$40
+  0.4%  minitorch.Tensor.lambda$softmax$56
+  0.3%  minitorch.Tensor.cat
+  0.2%  minitorch.Tensor.lambda$add$5
+  0.2%  minitorch.Tensor.lambda$indexSelect$50
+  0.1%  minitorch.Tensor.lambda$mul$10
+  0.1%  minitorch.Tensor.lambda$tables$45
+  0.1%  minitorch.Tensor.lambda$mul$9
+  0.1%  minitorch.Tensor.lambda$softmax$57
+  0.1%  minitorch.Tensor.permute
+  0.1%  minitorch.nn.Functional.lambda$crossEntropy$4
+  0.1%  minitorch.Tensor.backward
+  0.1%  minitorch.Tensor.lambda$mul$8
+  0.0%  minitorch.nn.Functional.normalize
+  0.0%  minitorch.Tensor.binary
+  0.0%  minitorch.Tensor.lambda$permute$47
+  0.0%  minitorch.Tensor.lambda$mul$18
+  0.0%  minitorch.Tensor.inOrder
+  0.0%  minitorch.Tensor.softmax
+  0.0%  minitorch.nn.Functional.lambda$crossEntropy$5
+PROFILE DONE 22:47:44
