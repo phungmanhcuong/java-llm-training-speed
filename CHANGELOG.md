@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.2] - 2026-12-09
+
+### Added
+- The `silu` result, measured on mini-torch-java (main against pull request 15, in turns): about 8x faster forward
+  and 7x with backward on one core. The machine was busy (load 25-36 on 8 cores), which the guide states with the
+  numbers; the raw runs are in `results/evidence/silu-before-after.txt`.
+
 ## [0.2.1] - 2026-12-09
 
 ### Fixed
