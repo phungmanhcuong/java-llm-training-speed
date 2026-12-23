@@ -63,6 +63,7 @@ python3 tools/report.py results/mine.jsonl       # the tables
 | [docs/results.md](docs/results.md) | Every run, lab by lab (written by `tools/report.py`) |
 | [CHANGELOG.md](CHANGELOG.md) | What changed, version by version |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to add a lab |
+| [SECURITY.md](SECURITY.md) | How to report a security problem |
 
 ## License
 

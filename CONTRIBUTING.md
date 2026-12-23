@@ -9,6 +9,7 @@ You need JDK 17 or newer and Maven. Nothing else: the labs have no dependencies.
 ```bash
 git clone https://github.com/phungmanhcuong/java-llm-training-speed && cd java-llm-training-speed
 mvn package       # builds, then checks that every variant of every lab gives its baseline's answer
+python3 tools/check_docs.py   # links and file names in the documents
 ```
 
 CI runs the same on Java 17 and 21 and scans the code with SonarQube. A pull request merges when the check
